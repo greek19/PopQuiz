@@ -56,6 +56,27 @@ function open(type, i) {
   selected.value = i;
   modal.value = type;
 }
+async function removeResults(index = null) {
+  const history = db.value.history;
+  const description =
+    index === null
+      ? "tutti i risultati delle partite"
+      : "il risultato di “" +
+        history[index].title +
+        "” del " +
+        history[index].date;
+  if (
+    confirm(
+      "Eliminare " +
+        description +
+        "? I quiz resteranno salvati. L’operazione è definitiva.",
+    )
+  ) {
+    await save({
+      history: index === null ? [] : history.filter((_, i) => i !== index),
+    });
+  }
+}
 async function manage(copy) {
   const projects = [...db.value.projects],
     i = selected.value;
@@ -121,8 +142,7 @@ start();
       </section>
       <div class="row bar">
         <h2>I miei quiz</h2>
-        <b class="badge">{{ db.projects.length }}</b
-        ><label class="search push"
+        <b class="badge">{{ db.projects.length }}</b><label class="search push"
           ><Search /><input
             type="search"
             aria-label="Cerca quiz"
@@ -165,12 +185,22 @@ start();
       </div>
     </template>
     <template v-else-if="view === 'stats'"
-      ><h2>Statistiche</h2>
+      ><div class="row">
+        <h2>Statistiche</h2>
+        <button class="push" v-if="db.history.length" @click="removeResults()">
+          <Trash2 />Cancella tutto lo storico
+        </button>
+      </div>
       <p v-if="!db.history.length">
         Completa una partita per vedere i risultati.
       </p>
       <section class="panel" v-for="(h, i) in db.history" :key="i">
-        <h3>{{ h.title }}</h3>
+        <div class="row">
+          <h3>{{ h.title }}</h3>
+          <button class="push" @click="removeResults(i)">
+            <Trash2 />Elimina risultato
+          </button>
+        </div>
         <p>{{ h.date }}</p>
         <Ranking :teams="h.teams" :total="h.n" /></section
     ></template>
