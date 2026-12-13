@@ -34,7 +34,7 @@ defineProps(["kind"]);
         />
         <path
           d="M180 12Q187 3 195 17L214 49 252 56Q269 60 256 73L229 101 233 140Q234 156 218 150L180 132 144 150Q127 156 130 139L134 101 105 72Q95 59 111 56L151 49Z"
-          fill="#ffdb4f"
+          fill="#ffdc17"
         />
         <path d="M162 51l17-28M117 65l22-3" stroke="white" stroke-width="5" />
         <ellipse cx="165" cy="75" rx="4" ry="10" fill="#201936" />
@@ -78,7 +78,7 @@ defineProps(["kind"]);
     </g>
     <g v-else-if="kind === 1">
       <circle cx="183" cy="89" r="63" fill="#201936" />
-      <circle cx="180" cy="85" r="63" fill="#69b7ff" />
+      <circle cx="180" cy="85" r="63" fill="#4da5ff" />
       <path
         fill="#9dec84"
         d="M119 69q10-37 52-46l14 11-7 11-21 4-6 14-16 7 10 14 18 2 15 14-13 13-3 15-8 9q-10-6-10-30l-11-9 1-13zM217 34q21 14 25 41l-16 9-14-6-2 14 15 10-6 20-14 8-7-19-13-6-2-22 16-15-6-11z"
@@ -88,7 +88,7 @@ defineProps(["kind"]);
     </g>
     <g v-else transform="rotate(10 180 85)">
       <rect x="112" y="45" width="145" height="94" rx="10" fill="#201936" />
-      <rect x="108" y="40" width="145" height="94" rx="9" fill="#ff91b5" />
+      <rect x="108" y="40" width="145" height="94" rx="9" fill="#ff519e" />
       <rect x="119" y="50" width="123" height="56" rx="6" fill="#fff9df" />
       <path d="M121 71h119v18H121z" fill="#ffd753" stroke="none" />
       <path d="M143 61h75M136 134l8-18h74l7 18z" fill="#ee729f" />

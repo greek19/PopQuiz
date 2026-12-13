@@ -4,7 +4,7 @@ Party quiz in italiano per uno schermo condiviso. Chi conduce rivela la soluzion
 
 ## Sviluppo
 
-Con Node.js 22.12+ esegui `npm ci` e poi `npm run dev`. Per verificare la versione di produzione esegui `npm run build` e `npm run preview`. La cartella da distribuire è `dist/`.
+Con Node.js 22.12+ esegui `npm ci` e poi `npm run dev`. Per verificare la versione di produzione esegui `npm run build` e `npm run preview`. La cartella da distribuire è `docs/`.
 
 ## Struttura
 
@@ -16,3 +16,7 @@ Con Node.js 22.12+ esegui `npm ci` e poi `npm run dev`. Per verificare la versio
 ## Account opzionali
 
 Per collegare un backend QuizPop esistente, imposta VITE_SUPABASE_URL e VITE_SUPABASE_KEY in .env.local con URL e chiave pubblicabile. Il client richiede Google OAuth con reindirizzamento all'indirizzo dell'app e una tabella quizpop con owner univoco, payload JSON e version intera. Abilita RLS e limita lettura, inserimento e aggiornamento al proprietario autenticato. Non inserire chiavi segrete nel frontend. Senza configurazione il gioco funziona in modalità ospite.
+
+## GitHub Pages
+
+La pubblicazione usa il branch main e la cartella /docs. Dopo ogni modifica esegui `npm run build` e includi la cartella docs aggiornata nel commit. Verifica il risultato con `npm run preview`.
