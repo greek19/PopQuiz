@@ -1,4 +1,9 @@
-const types = ["Scelta multipla", "Vero o falso", "Risposta aperta"];
+const types = [
+  "Scelta multipla",
+  "Vero o falso",
+  "Risposta aperta",
+  "Indovina l’immagine",
+];
 function question(s = "", t = "", a = "", o = []) {
   return {
     s,

@@ -31,10 +31,14 @@ function ask(i) {
   );
   correct.value = Math.max(0, q.o.indexOf(q.a));
   if (!q.o.length) q.o = ["", "", "", ""];
+  q.seconds ??= 25;
   temp.value = q;
 }
 function confirmQuestion() {
   const q = { ...temp.value };
+  if (q.type === 3 && !q.img)
+    return alert("Carica una foto per questa domanda.");
+  if (q.type !== 3) delete q.seconds;
   if (q.type === 0) {
     if (q.o.includes("") || new Set(q.o).size !== 4)
       return alert("Inserisci quattro risposte diverse.");
@@ -79,7 +83,7 @@ function remove(i) {
     </div>
     <label>Titolo<input v-model.trim="draft.title" /></label
     ><label
-      >Copertina<select v-model="draft.cover">
+      >Copertina del quiz nella schermata iniziale<select v-model="draft.cover">
         <option
           v-for="(c, i) in ['Cinema', 'Mondo', 'Musica']"
           :value="i"
@@ -94,8 +98,7 @@ function remove(i) {
       ><h3>{{ s }}</h3>
       <template v-for="(q, i) in draft.qs" :key="i"
         ><div class="score row" v-if="q.s === s">
-          <strong>{{ q.t }}</strong
-          ><small class="push">{{ q.points }} pt</small
+          <strong>{{ q.t }}</strong><small class="push">{{ q.points }} pt</small
           ><button aria-label="Modifica domanda" @click="ask(i)">
             <Pencil /></button
           ><button aria-label="Elimina domanda" @click="remove(i)">
@@ -133,19 +136,31 @@ function remove(i) {
           </select></label
         >
         <label v-else>Soluzione<input v-model.trim="temp.a" required /></label>
+        <label v-if="temp.type === 3"
+          >Durata in secondi (10–120)<input
+            type="number"
+            min="10"
+            max="120"
+            v-model="temp.seconds"
+            required
+        /></label>
+        <p v-if="temp.type === 3">
+          La foto parte sfocata. Si scoprono 25 riquadri in ordine casuale. Il
+          punteggio scende fino al 10% del massimo.
+        </p>
         <label
-          >Punti<input
+          >{{ temp.type === 3 ? "Punti iniziali" : "Punti"
+          }}<input
             type="number"
             required
-            min="1"
+            :min="temp.type === 3 ? 10 : 1"
             max="10000"
             v-model="temp.points"
         /></label>
         <label
-          >Immagine facoltativa<input
-            type="file"
-            accept="image/*"
-            @change="upload" /></label
+          >{{
+            temp.type === 3 ? "Immagine obbligatoria" : "Immagine facoltativa"
+          }}<input type="file" accept="image/*" @change="upload" /></label
         ><template v-if="temp.img"
           ><img :src="temp.img" alt="Anteprima" /><button
             type="button"

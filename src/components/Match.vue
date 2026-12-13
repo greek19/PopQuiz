@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from "vue";
+import PictureRound from "./PictureRound.vue";
 import Ranking from "./Ranking.vue";
 import { sections } from "../quiz";
 import { state, save } from "../storage";
@@ -12,11 +13,16 @@ const teams = ref(players.map((t) => ({ ...t }))),
   reveal = ref(false),
   hits = ref([]),
   board = ref(false);
+const award = ref(0);
+function lock(points) {
+  award.value = points;
+  reveal.value = true;
+}
 function score() {
   const current = q.value;
   hits.value.forEach((j) => {
     teams.value[j].hits++;
-    teams.value[j].score += current.points;
+    teams.value[j].score += current.type === 3 ? award.value : current.points;
   });
   hits.value = [];
   reveal.value = false;
@@ -47,11 +53,13 @@ async function finish() {
     >
     <template v-else
       ><b class="badge"
-        >{{ q.s }} · {{ i + 1 }} / {{ qs.length }} · {{ q.points }} pt</b
+        >{{ q.s }} · {{ i + 1 }} / {{ qs.length }}
+        <template v-if="q.type !== 3">· {{ q.points }} pt</template></b
       >
       <h2>{{ q.t }}</h2>
-      <img v-if="q.img" :src="q.img" alt="Indizio" />
-      <div class="answers">
+      <PictureRound v-if="q.type === 3" :key="i" :question="q" @lock="lock" />
+      <img v-else-if="q.img" :src="q.img" alt="Indizio" />
+      <div v-if="q.type !== 3" class="answers">
         <b
           v-for="(answer, k) in q.type === 1 ? ['Vero', 'Falso'] : q.o"
           :key="k"
@@ -71,7 +79,7 @@ async function finish() {
           <button class="primary" @click="score">Conferma punti</button>
         </div></template
       >
-      <button v-else class="primary" @click="reveal = true">
+      <button v-else-if="q.type !== 3" class="primary" @click="reveal = true">
         Mostra soluzione
       </button></template
     >
