@@ -553,3 +553,457 @@ dialog {
     }
   }
 }
+
+/* QuizPop arcade */
+:root {
+  --ink: #190e45;
+  --yellow: #ffe328;
+  --edge: 3px solid var(--ink);
+  --pink: #ff569b;
+  --mint: #38f4cb;
+  --violet: #5d29e8;
+  --depth: 0 6px 0 var(--ink);
+}
+body {
+  background:
+    radial-gradient(#ffffff15 1.4px, transparent 1.6px) 0 0/19px 19px,
+    radial-gradient(ellipse at 75% 0%, #864cff, transparent 65%),
+    linear-gradient(145deg, #5020c4, #35118c 70%, #29116d);
+  background-attachment: fixed;
+}
+header {
+  background: #211052;
+  color: white;
+  border-bottom: 3px solid #140833;
+}
+.brand {
+  font-style: italic;
+  letter-spacing: -0.06em;
+  font-size: 35px;
+}
+.brand span {
+  color: var(--yellow);
+}
+.brand i {
+  color: var(--ink);
+  font-style: normal;
+}
+button {
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow:
+    0 4px var(--ink),
+    inset 0 -4px #16094c17;
+  touch-action: manipulation;
+}
+button:hover {
+  box-shadow:
+    0 6px var(--ink),
+    inset 0 -4px #16094c17;
+}
+button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px var(--ink);
+}
+header button,
+.icon {
+  box-shadow: none;
+}
+header .brand,
+header .icon,
+.tabs button {
+  color: white;
+}
+.tabs button {
+  color: #dcd2ff;
+}
+.tabs .active {
+  color: var(--ink);
+  background: var(--mint);
+  box-shadow: 0 4px #079593;
+}
+.account {
+  background: #42228c;
+  color: white;
+  border: 2px solid #875cf0;
+}
+:focus-visible {
+  outline: 3px solid #01d9ff;
+  outline-offset: 3px;
+}
+.hero,
+article,
+.panel,
+dialog {
+  box-shadow: var(--depth);
+  border-radius: 26px;
+}
+.hero {
+  background:
+    repeating-conic-gradient(
+      from 6deg at 74% 52%,
+      #fff0 0 12deg,
+      #fff2 12deg 24deg
+    ),
+    linear-gradient(115deg, #ff4a99, #ff7481 64%, #ffb553);
+  box-shadow:
+    var(--depth),
+    inset 0 5px #ffffff65;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #ff5496 3%, #ff6490 35%, transparent 65%);
+}
+.hero h1 {
+  color: white;
+  font-style: italic;
+  letter-spacing: -0.045em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.085em var(--ink);
+  text-shadow: 0 0.075em var(--ink);
+  transform: rotate(-3deg);
+  transform-origin: left bottom;
+}
+.hero h1 span {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.085em var(--ink);
+}
+.hero p {
+  font-weight: 700;
+  margin-top: 12px;
+}
+.primary,
+.dark {
+  border-radius: 16px;
+  box-shadow:
+    0 5px var(--ink),
+    inset 0 -5px #99230c30,
+    inset 0 3px #ffffff59;
+  font-weight: 850;
+}
+.dark,
+.dark:hover {
+  background: var(--mint);
+  color: var(--ink);
+  box-shadow:
+    0 4px var(--ink),
+    inset 0 -5px #00888a42;
+}
+.bar h2,
+.stats > .row h2 {
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-shadow: 0 3px var(--ink);
+}
+h2 .lucide {
+  height: 34px;
+  width: 34px;
+  color: var(--yellow);
+}
+.bar .badge {
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 900;
+  border: var(--edge);
+}
+.search {
+  color: var(--ink);
+}
+.search input {
+  border-radius: 30px;
+}
+article {
+  background: #fffaf0;
+}
+article .art {
+  background-image: repeating-conic-gradient(
+    at 50% 50%,
+    transparent 0 12deg,
+    #fff2 12deg 24deg
+  );
+}
+.details {
+  padding-bottom: 26px;
+}
+.details h3 {
+  font-weight: 850;
+}
+.details p {
+  font-weight: 560;
+}
+.panel,
+dialog {
+  background: #fff9ed;
+}
+dialog::backdrop {
+  background: #150835bd;
+  backdrop-filter: blur(7px);
+}
+dialog > .row:first-child,
+.edit > .panel > .row:first-child {
+  margin: calc(-1 * clamp(16px, 3vw, 40px)) calc(-1 * clamp(16px, 3vw, 40px))
+    20px;
+  padding: 20px clamp(16px, 3vw, 40px);
+  background:
+    repeating-linear-gradient(120deg, #ffffff19 0 12px, transparent 12px 24px),
+    #af8cff;
+  border-bottom: var(--edge);
+}
+dialog > .row h2 {
+  flex: 1;
+  min-width: 0;
+}
+dialog .icon {
+  background: white;
+  border: var(--edge);
+  border-radius: 50%;
+  width: 46px;
+}
+form > .primary {
+  width: 100%;
+  margin: 16px 0 8px;
+}
+input,
+select {
+  box-shadow: inset 0 3px #2b056b10;
+  font-weight: 540;
+}
+label {
+  font-weight: 760;
+}
+.preview {
+  margin: 18px 0;
+  border: var(--edge);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.preview .art {
+  height: 108px;
+  border: none;
+}
+.empty {
+  background: #301467;
+  color: white;
+  border-radius: 22px;
+  border: 2px dashed #b6a1ff;
+  padding: 42px 18px;
+  text-align: center;
+  margin-top: 26px;
+}
+.empty svg,
+.cup {
+  display: block;
+  color: var(--yellow);
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 15px;
+  transform: rotate(-9deg);
+}
+.stats > .panel > .row:first-child h3 {
+  font-weight: 900;
+}
+.rank,
+.answers b span {
+  background: var(--ink);
+  color: white;
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-weight: 900;
+  margin-right: 6px;
+}
+.score {
+  box-shadow: 0 3px var(--ink);
+  margin-bottom: 13px;
+  font-size: 19px;
+}
+.score strong {
+  font-weight: 880;
+}
+header.playing .tabs {
+  display: none;
+}
+main.game {
+  padding-top: 20px;
+}
+.game .stage {
+  margin-top: 0;
+  background: linear-gradient(145deg, #341878, #200d54);
+  color: white;
+  border-color: #170637;
+  box-shadow:
+    inset 0 0 0 3px #9065ff,
+    0 8px #170637;
+}
+.roundhead,
+.roundhead strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  font-weight: 850;
+}
+.roundhead {
+  flex-wrap: wrap;
+}
+.roundhead span {
+  color: #7bffe0;
+}
+.roundhead strong {
+  color: var(--ink);
+  background: var(--yellow);
+  border-radius: 20px;
+  padding: 5px 12px;
+}
+.track {
+  margin: 14px auto 24px;
+  background: #100733;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.track div {
+  height: 8px;
+  background: linear-gradient(90deg, #ff59ad, #ffc333);
+}
+.stage h2 {
+  font-weight: 860;
+  line-height: 1.13;
+}
+.stage .score,
+.stage .team,
+.stage .answers,
+.round .meter strong {
+  color: var(--ink);
+}
+.stage .answers b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  box-shadow:
+    0 5px #10072c,
+    inset 0 -5px #1a004521;
+  font-weight: 800;
+}
+.stage h3 {
+  color: var(--mint);
+}
+.stage .answers b.correct {
+  outline-color: var(--mint);
+}
+.round .meter > * {
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 900;
+}
+.round .meter b {
+  color: var(--mint);
+}
+.stage .round .clock {
+  height: 16px;
+  background: #150830;
+}
+.stage .round .clock div {
+  background: linear-gradient(90deg, #ff458b, #ffde17, #38f4cb);
+}
+.stage .round .frame {
+  border-color: white;
+}
+.stage .round > button {
+  width: min(360px, 100%);
+  font-size: 21px;
+}
+.stage .round .frame img {
+  display: block;
+}
+@media (max-width: 640px) {
+  .brand {
+    font-size: 26px;
+  }
+  .bar {
+    margin: 28px 0 17px;
+  }
+  .tabs button {
+    padding: 10px 12px;
+  }
+  .tabs {
+    gap: 4px;
+  }
+  nav {
+    min-height: 65px;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .hero {
+    padding-bottom: 26px;
+  }
+  .stage .answers b {
+    padding: 12px;
+    font-size: 18px;
+  }
+  .answers {
+    gap: 12px;
+  }
+  .stage h2 {
+    margin: 16px auto;
+    font-size: 27px;
+  }
+  .roundhead {
+    font-size: 15px;
+  }
+  .score {
+    font-size: 16px;
+  }
+  .stats > .row button {
+    margin-left: 0;
+  }
+  .game .stage {
+    padding: 20px 14px;
+  }
+  .stage .round .frame img {
+    max-height: 37dvh;
+  }
+  .stage button {
+    margin: 18px auto 10px;
+  }
+  .track {
+    margin: 12px auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .track div {
+    transition: width 0.35s ease;
+  }
+  .cup {
+    animation: float 3s ease-in-out infinite;
+  }
+  .stage .score {
+    animation: pop 0.25s ease-out;
+  }
+}
+.stats > .panel > .row:first-child h3 {
+  flex: 1;
+  min-width: 0;
+}
+.remove-result {
+  flex: 0 0 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #962344;
+  margin-right: -6px;
+}
+.remove-result:hover,
+.remove-result:focus-visible {
+  background: #ffe0e8;
+  box-shadow: none;
+}

@@ -1,6 +1,8 @@
 <script setup>
 import { ref, onBeforeUnmount } from "vue";
 import {
+  Trophy,
+  Gamepad2,
   LayoutGrid,
   ChartNoAxesColumn,
   Settings,
@@ -97,7 +99,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", guard));
 start();
 </script>
 <template>
-  <header>
+  <header :class="{ playing: view === 'game' }">
     <nav class="wrap row">
       <button class="brand" @click="navigate('home')">
         <i>?</i>Quiz<span>Pop</span>
@@ -130,7 +132,7 @@ start();
       </button>
     </nav>
   </header>
-  <main class="wrap" v-if="db">
+  <main class="wrap" :class="view" v-if="db">
     <template v-if="view === 'home'">
       <section class="hero">
         <Art :kind="-1" />
@@ -141,7 +143,7 @@ start();
         </div>
       </section>
       <div class="row bar">
-        <h2>I miei quiz</h2>
+        <h2><Gamepad2 /> I miei quiz</h2>
         <b class="badge">{{ db.projects.length }}</b><label class="search push"
           ><Search /><input
             type="search"
@@ -186,19 +188,25 @@ start();
     </template>
     <template v-else-if="view === 'stats'"
       ><div class="row">
-        <h2>Statistiche</h2>
+        <h2><Trophy /> Statistiche</h2>
         <button class="push" v-if="db.history.length" @click="removeResults()">
           <Trash2 />Cancella tutto lo storico
         </button>
       </div>
-      <p v-if="!db.history.length">
+      <p class="empty" v-if="!db.history.length">
+        <Trophy />
         Completa una partita per vedere i risultati.
       </p>
       <section class="panel" v-for="(h, i) in db.history" :key="i">
         <div class="row">
           <h3>{{ h.title }}</h3>
-          <button class="push" @click="removeResults(i)">
-            <Trash2 />Elimina risultato
+          <button
+            class="remove-result"
+            aria-label="Elimina risultato"
+            title="Elimina risultato"
+            @click="removeResults(i)"
+          >
+            <Trash2 aria-hidden="true" />
           </button>
         </div>
         <p>{{ h.date }}</p>

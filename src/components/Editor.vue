@@ -4,6 +4,7 @@ import { Plus, Pencil, Trash2 } from "@lucide/vue";
 import { sections, question, types } from "../quiz";
 import { state, save } from "../storage";
 import { compress } from "../image";
+import Art from "./Art.vue";
 import Modal from "./Modal.vue";
 const { index } = defineProps(["index"]),
   emit = defineEmits(["saved", "cancel"]);
@@ -93,6 +94,7 @@ function remove(i) {
         </option>
       </select></label
     >
+    <div class="preview"><Art :kind="draft.cover" /></div>
     <p>Usa lo stesso nome di sezione per raggruppare le domande.</p>
     <template v-for="s in sections(draft)" :key="s"
       ><h3>{{ s }}</h3>

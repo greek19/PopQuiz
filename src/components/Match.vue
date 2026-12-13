@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import PictureRound from "./PictureRound.vue";
+import { Trophy, Zap } from "@lucide/vue";
 import Ranking from "./Ranking.vue";
 import { sections } from "../quiz";
 import { state, save } from "../storage";
@@ -43,7 +44,8 @@ async function finish() {
 <template>
   <section class="panel stage">
     <template v-if="board"
-      ><h2>{{ q ? "Fine sezione · " + qs[i - 1].s : "Classifica finale" }}</h2>
+      ><Trophy class="cup" />
+      <h2>{{ q ? "Fine sezione · " + qs[i - 1].s : "Classifica finale" }}</h2>
       <Ranking :teams="teams" :total="i" /><button
         class="primary"
         @click="q ? (board = false) : finish()"
@@ -51,11 +53,17 @@ async function finish() {
         {{ q ? "Prossima sezione" : "Salva e termina" }}
       </button></template
     >
-    <template v-else
-      ><b class="badge"
-        >{{ q.s }} · {{ i + 1 }} / {{ qs.length }}
-        <template v-if="q.type !== 3">· {{ q.points }} pt</template></b
-      >
+    <template v-else>
+      <div class="roundhead">
+        <span>{{ q.s }}</span
+        ><b>{{ i + 1 }} / {{ qs.length }}</b
+        ><strong v-if="q.type !== 3"
+          ><Zap fill="currentColor" />{{ q.points }} pt</strong
+        >
+      </div>
+      <div class="track">
+        <div :style="{ width: ((i + 1) / qs.length) * 100 + '%' }"></div>
+      </div>
       <h2>{{ q.t }}</h2>
       <PictureRound v-if="q.type === 3" :key="i" :question="q" @lock="lock" />
       <img v-else-if="q.img" :src="q.img" alt="Indizio" />
@@ -64,7 +72,8 @@ async function finish() {
           v-for="(answer, k) in q.type === 1 ? ['Vero', 'Falso'] : q.o"
           :key="k"
           :class="{ correct: reveal && q.a === answer }"
-          >{{ "ABCD"[k] }} · {{ answer }}</b
+          ><span>{{ "ABCD"[k] }}</span
+          >{{ answer }}</b
         >
       </div>
       <template v-if="reveal"
