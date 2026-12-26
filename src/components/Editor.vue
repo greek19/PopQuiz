@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { Plus, Pencil, Trash2 } from "@lucide/vue";
 import { sections, question, types } from "../quiz";
 import { state, save } from "../storage";
+import { defaultSeconds } from "../countdown";
 import { compress } from "../image";
 import Art from "./Art.vue";
 import Modal from "./Modal.vue";
@@ -10,7 +11,7 @@ const { index } = defineProps(["index"]),
   emit = defineEmits(["saved", "cancel"]);
 const draft = ref(
   index < 0
-    ? { title: "", cover: 0, qs: [] }
+    ? { title: "", cover: 0, ordered: true, qs: [] }
     : structuredClone(state.value.projects[index]),
 );
 const temp = ref(),
@@ -22,7 +23,7 @@ function ask(i) {
   const q = JSON.parse(
     JSON.stringify(
       draft.value.qs[i] ||
-        question(draft.value.qs.at(-1)?.s || "Sezione 1", "", "", [
+        question(draft.value.qs.at(-1)?.s || "Generale", "", "", [
           "",
           "",
           "",
@@ -32,14 +33,13 @@ function ask(i) {
   );
   correct.value = Math.max(0, q.o.indexOf(q.a));
   if (!q.o.length) q.o = ["", "", "", ""];
-  q.seconds ??= 25;
+  q.seconds ??= defaultSeconds;
   temp.value = q;
 }
 function confirmQuestion() {
   const q = { ...temp.value };
   if (q.type === 3 && !q.img)
     return alert("Carica una foto per questa domanda.");
-  if (q.type !== 3) delete q.seconds;
   if (q.type === 0) {
     if (q.o.includes("") || new Set(q.o).size !== 4)
       return alert("Inserisci quattro risposte diverse.");
@@ -95,23 +95,19 @@ function remove(i) {
       </select></label
     >
     <div class="preview"><Art :kind="draft.cover" /></div>
-    <p>Usa lo stesso nome di sezione per raggruppare le domande.</p>
-    <template v-for="s in sections(draft)" :key="s"
-      ><h3>{{ s }}</h3>
-      <template v-for="(q, i) in draft.qs" :key="i"
-        ><div class="score row" v-if="q.s === s">
-          <strong>{{ q.t }}</strong><small class="push">{{ q.points }} pt</small
-          ><button aria-label="Modifica domanda" @click="ask(i)">
-            <Pencil /></button
-          ><button aria-label="Elimina domanda" @click="remove(i)">
-            <Trash2 />
-          </button></div></template
-    ></template>
+    <p v-if="draft.ordered">Le domande vengono giocate nell’ordine qui sotto.</p>
+    <p v-else>Le domande della stessa categoria vengono giocate insieme.</p>
+    <div class="score row" v-for="(q, i) in draft.qs" :key="i">
+      <strong><small>{{ i + 1 }} · {{ q.s }}</small><br />{{ q.t }}</strong>
+      <small class="push">{{ q.points }} pt</small>
+      <button aria-label="Modifica domanda" @click="ask(i)"><Pencil /></button>
+      <button aria-label="Elimina domanda" @click="remove(i)"><Trash2 /></button>
+    </div>
     <button @click="ask(draft.qs.length)"><Plus />Aggiungi domanda</button>
     <Modal v-if="temp" title="Domanda" @close="temp = null"
       ><form @submit.prevent="confirmQuestion">
         <label
-          >Sezione<input list="secs" v-model.trim="temp.s" required /></label
+          >Categoria<input list="secs" v-model.trim="temp.s" required /></label
         ><datalist id="secs">
           <option v-for="s in sections(draft)" :key="s">{{ s }}</option>
         </datalist>
@@ -138,11 +134,11 @@ function remove(i) {
           </select></label
         >
         <label v-else>Soluzione<input v-model.trim="temp.a" required /></label>
-        <label v-if="temp.type === 3"
-          >Durata in secondi (10–120)<input
+        <label
+          >Durata in secondi<input
             type="number"
-            min="10"
-            max="120"
+            :min="temp.type === 3 ? 10 : 1"
+            :max="temp.type === 3 ? 120 : undefined"
             v-model="temp.seconds"
             required
         /></label>
@@ -159,6 +155,8 @@ function remove(i) {
             max="10000"
             v-model="temp.points"
         /></label>
+        <p v-if="temp.media && !temp.img">{{ temp.media }} da aggiungere.</p>
+        <p v-if="temp.solutionMedia">{{ temp.solutionMedia }} da aggiungere alla soluzione.</p>
         <label
           >{{
             temp.type === 3 ? "Immagine obbligatoria" : "Immagine facoltativa"

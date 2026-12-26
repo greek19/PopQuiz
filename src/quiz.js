@@ -1,3 +1,5 @@
+import { pubQuizQuestions } from "./pub-quiz.js";
+
 const types = [
   "Scelta multipla",
   "Vero o falso",
@@ -14,6 +16,28 @@ function question(s = "", t = "", a = "", o = []) {
     points: 100,
   };
 }
+const pubQuizId = "pub-quiz-docx";
+
+function withPubQuiz(data) {
+  if (data.pubQuizImported) return data;
+
+  const projects = data.projects.some((project) => project.id === pubQuizId)
+    ? data.projects
+    : [{
+        id: pubQuizId,
+        title: "Pub Quiz",
+        cover: 1,
+        ordered: true,
+        qs: pubQuizQuestions.map(([category, prompt, answer, options, extra]) => ({
+          ...question(category, prompt, answer, options),
+          points: 1,
+          ...extra,
+        })),
+      }, ...data.projects];
+
+  return { ...data, pubQuizImported: true, projects };
+}
+
 function initial() {
   return {
     mode: 0,
@@ -64,4 +88,4 @@ function initial() {
   };
 }
 const sections = (q) => [...new Set(q.qs.map((x) => x.s))];
-export { types, question, initial, sections };
+export { types, question, initial, sections, withPubQuiz };

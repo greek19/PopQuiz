@@ -1,32 +1,32 @@
 <script setup>
-import { computed, ref, onUnmounted, onMounted } from "vue";
+import { computed, ref, watch, onUnmounted, onMounted } from "vue";
 import { Clock3, Pause, Play, Zap } from "@lucide/vue";
+import { defaultSeconds, overtimeSeconds, useCountdown } from "../countdown";
 const { question } = defineProps(["question"]);
 const emit = defineEmits(["lock"]);
 const side = 5,
-  total = side * side,
-  duration = question.seconds * 1000;
-const phase = ref("loading"),
-  elapsed = ref(0),
+  total = side * side;
+const { phase, seconds, progress, run, pause, addTime } =
+  useCountdown(question.seconds ?? defaultSeconds);
+const image = ref("loading"),
+  revealed = ref(false),
+  exposed = ref(0),
   layer = ref(),
   photo = ref();
-const ratio = computed(() => elapsed.value / duration);
 const points = computed(() =>
-  Math.round(question.points * (1 - 0.9 * ratio.value)),
+  Math.round(question.points * (1 - 0.9 * exposed.value)),
 );
 const order = Array.from({ length: total }, (_, i) => i);
 for (let i = total - 1; i > 0; i--) {
   const j = Math.floor(Math.random() * (i + 1));
   [order[i], order[j]] = [order[j], order[i]];
 }
-let start,
-  timer,
-  drawn = 0;
+let drawn = 0;
 function ready() {
   const img = photo.value;
   layer.value.width = img.naturalWidth;
   layer.value.height = img.naturalHeight;
-  phase.value = "ready";
+  image.value = "ready";
 }
 // Only the uncovered tiles are copied onto the transparent foreground.
 function uncover(count) {
@@ -43,83 +43,61 @@ function uncover(count) {
     if (w && h) ctx.drawImage(photo.value, x, y, w, h, x, y, w, h);
   }
 }
-function tick() {
-  elapsed.value = Math.min(duration, performance.now() - start);
-  uncover(Math.floor(ratio.value * total));
-  if (elapsed.value >= duration) {
-    clearInterval(timer);
-    phase.value = "end";
-  }
-}
-function run() {
-  start = performance.now() - elapsed.value;
-  phase.value = "running";
-  timer = setInterval(tick, 50);
-}
-function pause() {
-  if (phase.value !== "running") return;
-  clearInterval(timer);
-  tick();
-  if (phase.value !== "end") phase.value = "paused";
-}
+watch(progress, (remaining) => {
+  if (image.value !== "ready" || revealed.value) return;
+  exposed.value = Math.max(exposed.value, 1 - remaining);
+  uncover(Math.floor(exposed.value * total));
+}, { flush: "sync" });
+
 function reveal() {
   pause();
   uncover(total);
-  phase.value = "solution";
+  revealed.value = true;
   emit("lock", points.value);
 }
 function visibility() {
   if (document.hidden) pause();
 }
 onMounted(() => document.addEventListener("visibilitychange", visibility));
-onUnmounted(() => {
-  clearInterval(timer);
-  document.removeEventListener("visibilitychange", visibility);
-});
+onUnmounted(() => document.removeEventListener("visibilitychange", visibility));
 </script>
 <template>
   <div class="round">
     <div class="meter">
       <strong><Zap fill="currentColor" />{{ points }} pt</strong
-      ><b><Clock3 />{{ Math.ceil((duration - elapsed) / 1000) }} s</b>
+      ><b><Clock3 />{{ seconds }} s</b>
     </div>
     <div class="clock">
-      <div :style="{ width: (1 - ratio) * 100 + '%' }"></div>
+      <div :style="{ width: progress * 100 + '%' }"></div>
     </div>
-    <div class="frame" v-show="!['loading', 'error'].includes(phase)">
+    <div class="frame" v-show="image === 'ready'">
       <img
         ref="photo"
         :src="question.img"
         alt="Foto da indovinare"
         @load="ready"
-        @error="phase = 'error'"
+        @error="image = 'error'"
       />
       <canvas ref="layer" aria-hidden="true"></canvas>
-      <div class="lines" v-if="phase !== 'solution' && phase !== 'end'"></div>
+      <div class="lines" v-if="!revealed && phase !== 'expired'"></div>
     </div>
-    <p v-if="phase === 'loading'">Caricamento…</p>
-    <template v-else-if="phase === 'error'"
-      ><p>Immagine non disponibile.</p>
-      <button
-        @click="
-          emit('lock', 0);
-          phase = 'solution';
-        "
-      >
-        Salta senza punti
-      </button></template
-    >
-    <template v-else-if="phase !== 'solution'">
-      <p v-if="phase === 'end'">Tempo scaduto · Punteggio minimo</p>
-      <button v-if="phase === 'ready'" class="primary" @click="run">
-        <Play />Avvia tempo
-      </button>
-      <button v-else-if="phase === 'running'" class="primary" @click="pause">
-        <Pause />Ferma tempo
-      </button>
-      <div v-else class="row controls">
-        <button class="primary" @click="reveal">Mostra soluzione</button>
-        <button v-if="phase === 'paused'" @click="run">Riprendi</button>
+    <p v-if="image === 'loading'">Caricamento…</p>
+    <template v-else-if="image === 'error' && !revealed">
+      <p>Immagine non disponibile.</p>
+      <button @click="revealed = true; emit('lock', 0)">Salta senza punti</button>
+    </template>
+    <template v-else-if="image === 'ready' && !revealed">
+      <p v-if="phase === 'expired'" role="status">Tempo scaduto · Punteggio minimo</p>
+      <div class="row controls">
+        <button v-if="phase === 'ready'" class="primary" @click="run">
+          <Play />Avvia tempo
+        </button>
+        <button v-else-if="phase === 'running'" class="primary" @click="pause">
+          <Pause />Ferma tempo
+        </button>
+        <button v-else-if="phase === 'paused'" @click="run">Riprendi</button>
+        <button @click="addTime">+{{ overtimeSeconds }} s</button>
+        <button v-if="phase !== 'ready'" @click="reveal">Mostra soluzione</button>
       </div>
     </template>
   </div>

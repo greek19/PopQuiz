@@ -1,4 +1,4 @@
-import { initial } from "./quiz";
+import { initial, withPubQuiz } from "./quiz";
 import { ref, shallowRef } from "vue";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL,
   PUBLIC_KEY = import.meta.env.VITE_SUPABASE_KEY;
@@ -49,9 +49,8 @@ export async function start() {
         r.onerror = no;
       });
     }
-    data ??= initial();
     profile.value = user?.email || "";
-    state.value = data;
+    state.value = withPubQuiz(data ?? initial());
   } catch (e) {
     failure.value =
       "Errore di caricamento. Controlla la connessione e la configurazione. " +
