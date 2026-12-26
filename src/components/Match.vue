@@ -7,6 +7,7 @@ import Ranking from "./Ranking.vue";
 import RoundReview from "./RoundReview.vue";
 import mascots from "../assets/quiz-mascots.webp";
 import question13Audio from "../assets/domanda-13.mp3?url";
+import roundTwoJollyImage from "../assets/jolly-round-2.png";
 import { playableRoundQuestions, sections } from "../quiz";
 import { checkpointMatch, state, save } from "../storage";
 
@@ -38,6 +39,10 @@ const nextLabel = computed(() =>
 const hasQuestion13Audio = computed(() =>
   quiz.id === "pub-quiz-docx" && q.value?.media === "Audio" &&
   q.value.a === "Where’s the love/ Black Eyed Peas",
+);
+const hasRoundTwoJollyImage = computed(() =>
+  quiz.id === "pub-quiz-docx" && q.value?.round === 2 && q.value.jolly &&
+  q.value.a === "Lombardia",
 );
 const reveal = computed(() => game.value.phase === "solution");
 const timerControls = ref();
@@ -205,6 +210,12 @@ onBeforeUnmount(() => timerControls.value?.pause());
         @lock="lock"
       />
       <img v-else-if="q.img" :src="q.img" alt="Indizio" />
+      <img
+        v-else-if="hasRoundTwoJollyImage"
+        :src="roundTwoJollyImage"
+        class="region-clue"
+        alt="Sagoma della regione da indovinare"
+      />
       <audio
         v-else-if="!reveal && hasQuestion13Audio"
         :key="i"

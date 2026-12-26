@@ -1042,6 +1042,14 @@ main.game {
 .stage .controls button {
   margin: 0;
 }
+.stage .region-clue {
+  display: block;
+  width: min(100%, 28rem);
+  margin: 1rem auto;
+  background: #fff;
+  border-radius: 0.75rem;
+}
+
 .stage .question-audio {
   display: block;
   width: min(100%, 28rem);
