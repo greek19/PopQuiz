@@ -1,5 +1,5 @@
 import jollyPhoto from "./assets/jolly-1a.jpeg?inline";
-import { kelloggPrompt, pubQuizQuestions } from "./pub-quiz.js";
+import { kelloggPrompt, pubQuizQuestions, pupoAnswer } from "./pub-quiz.js";
 
 const types = [
   "Scelta multipla",
@@ -23,6 +23,10 @@ export const roundQuestionLimit = 10;
 const pubQuizRounds = 5;
 
 function preparePubQuiz(project) {
+  const addPupoJolly = !project.hasPupoJolly && project.qs.some((q) =>
+    q.s === "Jolly" && q.a === pupoAnswer &&
+    (!project.roundCount || (q.round === 4 && q.draft)),
+  );
   let numbered = 0;
   const qs = project.qs.map((original) => {
     let q = original;
@@ -35,15 +39,25 @@ function preparePubQuiz(project) {
       }
     }
     const category = q.t === kelloggPrompt && q.s === "Cucina" ? "Curiosità" : q.s;
+    if (addPupoJolly && q.s === "Jolly" && q.a === pupoAnswer)
+      return { ...q, round: 3, jolly: true, draft: false };
+    if (addPupoJolly && q.s === "Jolly · Flash" && q.t === "Se superi il secondo in una gara di corsa, in che posizione ti trovi?")
+      q = { ...q, draft: true };
     if (project.roundCount) return category === q.s ? q : { ...q, s: category };
 
     const jolly = /^Jolly(?:$|\s)/i.test(category);
     if (!jolly) numbered++;
     const round = Math.min(pubQuizRounds, Math.max(1, Math.ceil(numbered / roundQuestionLimit)));
-    const draft = (jolly && q.a === "Pupo – Su di noi") || (!jolly && numbered > pubQuizRounds * roundQuestionLimit);
+    const draft = !jolly && numbered > pubQuizRounds * roundQuestionLimit;
     return { ...q, s: category, round, jolly, ...(draft ? { draft } : {}) };
   });
-  return { ...project, roundCount: pubQuizRounds, hasJollyPhoto: true, qs };
+  return {
+    ...project,
+    roundCount: pubQuizRounds,
+    hasJollyPhoto: true,
+    ...(addPupoJolly ? { hasPupoJolly: true } : {}),
+    qs,
+  };
 }
 
 function withPubQuiz(data) {

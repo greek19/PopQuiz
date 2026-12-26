@@ -8,6 +8,9 @@ import RoundReview from "./RoundReview.vue";
 import mascots from "../assets/quiz-mascots.webp";
 import question13Audio from "../assets/domanda-13.mp3?url";
 import roundTwoJollyImage from "../assets/jolly-round-2.png";
+import question38Image from "../assets/domanda-38.jpeg";
+import roundThreeJollyAudio from "../assets/jolly-round-3.mp3?url";
+import { pupoAnswer } from "../pub-quiz";
 import { playableRoundQuestions, sections } from "../quiz";
 import { checkpointMatch, state, save } from "../storage";
 
@@ -36,13 +39,19 @@ const nextInRound = computed(() => qs[i.value + 1]?.round === q.value?.round);
 const nextLabel = computed(() =>
   nextInRound.value ? "Prossima domanda" : "Mostra risposte del round",
 );
-const hasQuestion13Audio = computed(() =>
-  quiz.id === "pub-quiz-docx" && q.value?.media === "Audio" &&
-  q.value.a === "Where’s the love/ Black Eyed Peas",
-);
+const audioSource = computed(() => {
+  const question = q.value;
+  if (quiz.id !== "pub-quiz-docx" || question?.media !== "Audio") return;
+  if (question.a === "Where’s the love/ Black Eyed Peas") return question13Audio;
+  if (question.jolly && question.a === pupoAnswer) return roundThreeJollyAudio;
+});
 const hasRoundTwoJollyImage = computed(() =>
   quiz.id === "pub-quiz-docx" && q.value?.round === 2 && q.value.jolly &&
   q.value.a === "Lombardia",
+);
+const hasQuestion38Image = computed(() =>
+  quiz.id === "pub-quiz-docx" && q.value?.round === 4 && !q.value.jolly &&
+  q.value.a === "Mafalde, Fregula, Mezze penne lisce",
 );
 const reveal = computed(() => game.value.phase === "solution");
 const timerControls = ref();
@@ -213,13 +222,19 @@ onBeforeUnmount(() => timerControls.value?.pause());
       <img
         v-else-if="hasRoundTwoJollyImage"
         :src="roundTwoJollyImage"
-        class="region-clue"
+        class="question-clue"
         alt="Sagoma della regione da indovinare"
       />
+      <img
+        v-else-if="hasQuestion38Image"
+        :src="question38Image"
+        class="question-clue"
+        alt="Foto della pasta da riconoscere"
+      />
       <audio
-        v-else-if="!reveal && hasQuestion13Audio"
+        v-else-if="!reveal && audioSource"
         :key="i"
-        :src="question13Audio"
+        :src="audioSource"
         class="question-audio"
         controls
         preload="metadata"

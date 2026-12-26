@@ -1,3 +1,4 @@
+export const pupoAnswer = "Pupo – Su di noi";
 export const kelloggPrompt = "Per quale bizzarro motivo originale John Harvey Kellogg inventò i cereali per la colazione alla fine del XIX secolo?";
 
 export const pubQuizQuestions = [
@@ -44,7 +45,7 @@ export const pubQuizQuestions = [
   ["Cucina", "Come si chiamano questi tipi di pasta? (1 punto per ogni esatta)", "Mafalde, Fregula, Mezze penne lisce", [], {"media": "Foto", "partial": true, "points": 3}],
   ["Matematica", "Quanto misura la somma degli angoli interni di un esagono?", "720 gradi.", [], {}],
   ["Sport", "Quale atleta ha vinto più medaglie d’oro olimpiche nella storia?", "Michael Phelps", ["Usain Bolt", "Larisa Latynina", "Michael Phelps", "Marit Bjørgen"], {}],
-  ["Jolly", "Indovina la canzone o l’artista…", "Pupo – Su di noi", [], {"media": "Audio"}],
+  ["Jolly", "Indovina la canzone o l’artista…", pupoAnswer, [], {"media": "Audio"}],
   ["Curiosità", kelloggPrompt, "Come cibo semplice e insipido per scoraggiare i desideri peccaminosi e la masturbazione", ["Per smaltire un enorme surplus di mais avariato", "Come cibo semplice e insipido per scoraggiare i desideri peccaminosi e la masturbazione", "Come cura sperimentale per limitare la dissenteria", "Per fornire un pasto economico ed energetico ai minatori del Michigan"], {}],
   ["Cinema", "\"Chi sa fare sa capire\" è una frase legata a quale film del trio Aldo, Giovanni, e Giacomo?", "Chiedimi se sono felice", [], {}],
   ["Sport", "Quale stile ufficiale del nuoto ha una regola unica per cui, subito dopo la partenza e dopo ogni virata, è consentita una sola gambata a delfino subacquea prima della bracciata?", "La rana", [], {}],
