@@ -6,6 +6,19 @@ export const pastaPrompt = "Come si chiamano questi tipi di pasta?";
 export const pastaScoring = "1 punto per ogni risposta esatta.";
 export const kelloggPrompt = "Per quale bizzarro motivo originale John Harvey Kellogg inventò i cereali per la colazione alla fine del XIX secolo?";
 
+export const roundFiveAdditions = [
+  ["IT", "Dopo Google, qual è il secondo sito più visitato al mondo?", "YouTube", [], {}],
+  ["Jolly", "Quanti mesi dell’anno hanno 28 giorni?", "12 (tutti)", [], {"jollyLabel": "Jolly 5"}],
+];
+
+export const pubQuizRoundSeconds = [
+  [30, 45, 45, 30, 45, 45, 120, 30, 45, 30, 45],
+  [45, 30, 30, 45, 45, 45, 45, 45, 45, 30, 30],
+  [45, 45, 45, 45, 30, 45, 45, 45, 45, 45, 30],
+  [45, 45, 30, 45, 45, 45, 30, 60, 60, 45, 45],
+  [60, 45, 45, 35, 30, 30, 60, 45, 45, 30, 30],
+];
+
 export const pubQuizQuestions = [
   ["Musica", "Quale cantante è conosciuto come il Re del Rock and Roll?", "Elvis Presley.", [], {}],
   ["Geografia", "Qual è la capitale della Mongolia?", "Ulan Bator (Ulaanbaatar).", [], {}],
@@ -60,4 +73,5 @@ export const pubQuizQuestions = [
   ["Letteratura", "In totale, la saga principale di Harry Potter (i 7 romanzi) conta circa quante parole nell'edizione originale in inglese?", "1.084.170", [], {}],
   ["Serie TV", "Il celebre motivetto \"Ta-pum\" che apre ogni film o serie su Netflix è in realtà il suono di quale oggetto colpito con un anello?", "Un armadietto di metallo (Il sound designer Lon Bender ha registrato il suono colpendo un armadietto con la sua fede nuziale, aggiungendo poi il suono rallentato di un'incudine).", [], {}],
   ["Curiosità", "A quanti interventi chirurgici si è sottoposto il Ken Umano?", "90", [], {}],
+  ...roundFiveAdditions,
 ];

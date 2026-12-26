@@ -1,6 +1,6 @@
 <script setup>
 defineProps(["round", "entries", "teams", "scores"]);
-const emit = defineEmits(["score", "confirm"]);
+const emit = defineEmits(["score", "confirm", "back"]);
 const pointChoices = [0, 1, 2, 3];
 </script>
 
@@ -8,6 +8,7 @@ const pointChoices = [0, 1, 2, 3];
   <div class="round-review">
     <h2>Risposte del round {{ round }}</h2>
     <p>Scegli da 0 a 3 punti per ogni risposta.</p>
+    <button @click="emit('back')">Torna alle domande del round</button>
     <div class="round-review-list">
       <article v-for="entry in entries" :key="entry.index" class="round-answer">
         <h3>{{ entry.label }}</h3>

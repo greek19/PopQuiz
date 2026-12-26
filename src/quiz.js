@@ -7,7 +7,9 @@ import {
   pastaPrompt,
   pastaScoring,
   pubQuizQuestions,
+  pubQuizRoundSeconds,
   pupoAnswer,
+  roundFiveAdditions,
 } from "./pub-quiz.js";
 
 const types = [
@@ -30,6 +32,37 @@ const pubQuizId = "pub-quiz-docx";
 
 export const roundQuestionLimit = 10;
 const pubQuizRounds = 5;
+
+function pubQuestion([category, prompt, answer, options, extra]) {
+  return { ...question(category, prompt, answer, options), points: 1, ...extra };
+}
+
+function applyRoundDefaults(project) {
+  const qs = [...project.qs];
+  for (const q of roundFiveAdditions.map(pubQuestion)) {
+    if (qs.some((existing) => existing.t === q.t)) continue;
+    const jolly = q.s === "Jolly";
+    const occupied = qs.filter((existing) =>
+      existing.round === pubQuizRounds && existing.jolly === jolly && !existing.draft,
+    ).length;
+    qs.push({
+      ...q,
+      round: pubQuizRounds,
+      jolly,
+      draft: occupied >= (jolly ? 1 : roundQuestionLimit),
+    });
+  }
+
+  pubQuizRoundSeconds.forEach((timings, roundIndex) => {
+    questionsInRound({ qs }, roundIndex + 1)
+      .filter(({ question }) => !question.draft)
+      .forEach(({ question, index }, position) => {
+        const seconds = timings[question.jolly ? roundQuestionLimit : position];
+        if (seconds !== undefined) qs[index] = { ...question, seconds };
+      });
+  });
+  return { ...project, qs, hasRoundDefaults: true };
+}
 
 function preparePubQuiz(project) {
   let numbered = 0;
@@ -62,13 +95,14 @@ function preparePubQuiz(project) {
     const draft = !jolly && numbered > pubQuizRounds * roundQuestionLimit;
     return { ...q, s: category, round, jolly, ...(draft ? { draft } : {}) };
   });
-  return {
+  const prepared = {
     ...project,
     roundCount: pubQuizRounds,
     hasJollyPhoto: true,
     hasCorrectJollyOrder: true,
     qs,
   };
+  return project.hasRoundDefaults ? prepared : applyRoundDefaults(prepared);
 }
 
 function withPubQuiz(data) {
@@ -81,11 +115,7 @@ function withPubQuiz(data) {
       title: "Pub Quiz",
       cover: 1,
       ordered: true,
-      qs: pubQuizQuestions.map(([category, prompt, answer, options, extra]) => ({
-        ...question(category, prompt, answer, options),
-        points: 1,
-        ...extra,
-      })),
+      qs: pubQuizQuestions.map(pubQuestion),
     }));
   }
   return { ...data, pubQuizImported: true, projects };

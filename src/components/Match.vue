@@ -38,6 +38,7 @@ const roundScores = computed(() => Object.fromEntries(
     Object.fromEntries(Object.entries(scores).map(([team, points]) => [team, Math.min(points, 3)])),
   ]),
 ));
+const previousInRound = computed(() => entries && qs[i.value - 1]?.round === q.value?.round);
 const nextInRound = computed(() => qs[i.value + 1]?.round === q.value?.round);
 const nextLabel = computed(() =>
   nextInRound.value ? "Prossima domanda" : "Mostra risposte del round",
@@ -84,18 +85,27 @@ function advance(update) {
   checkpointMatch(id, game.value);
 }
 
-function lock(award) {
+function showRoundQuestion(index, phase = "question") {
   timerControls.value?.pause();
+  const roundTimers = { ...game.value.roundTimers };
+  if (game.value.phase === "question") roundTimers[i.value] = game.value.timer;
+  advance({
+    phase,
+    index,
+    roundTimers,
+    timer: phase === "question" ? roundTimers[index] ?? null : null,
+  });
+  window.scrollTo(0, 0);
+}
+
+function lock(award) {
   if (!entries) {
+    timerControls.value?.pause();
     advance({ award, phase: "solution" });
     return;
   }
-  advance({
-    phase: nextInRound.value ? "question" : "round-review",
-    index: nextInRound.value ? i.value + 1 : i.value,
-    timer: null,
-  });
-  window.scrollTo(0, 0);
+  if (nextInRound.value) showRoundQuestion(i.value + 1);
+  else showRoundQuestion(i.value, "round-review");
 }
 
 function partialScore(team, points) {
@@ -148,6 +158,7 @@ function confirmRound() {
     index: nextIndex,
     phase: nextIndex < qs.length ? "round-ready" : "board",
     roundScores: {},
+    roundTimers: {},
   });
   window.scrollTo(0, 0);
 }
@@ -188,6 +199,7 @@ onBeforeUnmount(() => timerControls.value?.pause());
       :scores="roundScores"
       @score="roundScore"
       @confirm="confirmRound"
+      @back="showRoundQuestion(i)"
     />
     <div v-else-if="game.phase === 'round-ready'" class="match-intro">
       <h2>Round {{ q.round }} di {{ quiz.roundCount }}</h2>
@@ -317,8 +329,13 @@ onBeforeUnmount(() => timerControls.value?.pause());
           :saved="game.timer"
           @checkpoint="advance({ timer: $event })"
         />
-        <button class="primary" @click="lock(0)">{{ entries ? nextLabel : "Mostra soluzione" }}</button>
       </template>
+      <div v-if="!reveal && (previousInRound || q.type !== 3)" class="row controls question-navigation">
+        <button v-if="previousInRound" @click="showRoundQuestion(i - 1)">Domanda precedente</button>
+        <button v-if="q.type !== 3" class="primary" @click="lock(0)">
+          {{ entries ? nextLabel : "Mostra soluzione" }}
+        </button>
+      </div>
     </template
     >
   </section>
