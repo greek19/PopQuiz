@@ -13,6 +13,7 @@ const pointChoices = [0, 1, 2, 3];
         <h3>{{ entry.label }}</h3>
         <p>{{ entry.question.t }}</p>
         <p class="round-solution">{{ entry.question.a }}</p>
+        <p v-if="entry.question.scoreNote">{{ entry.question.scoreNote }}</p>
         <img
           v-if="entry.question.type === 3 && entry.question.img"
           :src="entry.question.img"

@@ -1,4 +1,7 @@
 export const pupoAnswer = "Pupo – Su di noi";
+export const flashJollyPrompt = "Se superi il secondo in una gara di corsa, in che posizione ti trovi?";
+export const lastChristmasPrompt = "In quale anno è uscita la canzone Last Christmas?";
+export const lastChristmasScoring = "2 punti per anno esatto, 1 punto per un anno in più o meno.";
 export const kelloggPrompt = "Per quale bizzarro motivo originale John Harvey Kellogg inventò i cereali per la colazione alla fine del XIX secolo?";
 
 export const pubQuizQuestions = [
@@ -27,14 +30,14 @@ export const pubQuizQuestions = [
   ["Cucina", "Il comico malese Nigel Ng è diventato una star mondiale di YouTube con il personaggio di \"Uncle Roger\", famoso per giudicare severamente gli chef occidentali mentre cucinano un iconico piatto asiatico (spesso usando lo scolapasta per il riso). Di quale piatto si tratta?", "Egg fried rice (riso fritto con l’uovo)", [], {}],
   ["Letteratura", "Chi ha scritto La pioggia nel pineto?", "Gabriele D’Annunzio.", [], {}],
   ["Geografia", "Quale stato ha il maggior numero di isole al mondo?", "Svezia (267k – Norvegia 239k – Finlandia 178k)", [], {}],
-  ["Natale", "In quale anno è uscita la canzone Last Christmas? 2 punti per anno esatto, 1 punto per un anno in più o meno.", "1984.", [], {"partial": true, "points": 2}],
+  ["Natale", lastChristmasPrompt, "1984.", [], {"partial": true, "points": 2, "scoreNote": lastChristmasScoring}],
   ["Astronomia", "Quale pianeta è conosciuto come il Pianeta Rosso?", "Marte.", [], {}],
   ["Serie TV", "In quale città è ambientata principalmente la serie How I Met Your Mother?", "New York.", [], {}],
   ["Cinema", "Quale attore è l'unico ad aver ricevuto una nomination all'Oscar per la recitazione nella trilogia de Il Signore degli Anelli?", "Ian McKellen (Gandalf)", ["Viggo Mortensen (Aragorn)", "Ian McKellen (Gandalf)", "Andy Serkis (Gollum/Smeagol)", "Elijah Wood (Frodo Baggins)"], {}],
   ["Storia", "Quale città italiana è stata capitale d'Italia esattamente prima di Roma?", "Firenze.", [], {}],
   ["Musica", "Come si chiama il balletto natalizio composto da Čajkovskij?", "Lo Schiaccianoci.", [], {}],
   ["Medicina", "Quale è l’organo più grande del corpo umano?", "Pelle.", [], {}],
-  ["Jolly · Flash", "Se superi il secondo in una gara di corsa, in che posizione ti trovi?", "Secondo", [], {}],
+  ["Jolly · Flash", flashJollyPrompt, "Secondo", [], {}],
   ["Arte", "Chi ha dipinto “Un paio di scarpe”?", "Van Gogh.", [], {}],
   ["Matematica", "Quanto fa il 15% di 230?", "34,5.", [], {}],
   ["Storia", "Come si chiamava il dio greco del mare?", "Poseidone.", [], {}],

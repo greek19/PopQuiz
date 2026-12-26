@@ -1,5 +1,12 @@
 import jollyPhoto from "./assets/jolly-1a.jpeg?inline";
-import { kelloggPrompt, pubQuizQuestions, pupoAnswer } from "./pub-quiz.js";
+import {
+  flashJollyPrompt,
+  kelloggPrompt,
+  lastChristmasPrompt,
+  lastChristmasScoring,
+  pubQuizQuestions,
+  pupoAnswer,
+} from "./pub-quiz.js";
 
 const types = [
   "Scelta multipla",
@@ -23,13 +30,17 @@ export const roundQuestionLimit = 10;
 const pubQuizRounds = 5;
 
 function preparePubQuiz(project) {
-  const addPupoJolly = !project.hasPupoJolly && project.qs.some((q) =>
-    q.s === "Jolly" && q.a === pupoAnswer &&
-    (!project.roundCount || (q.round === 4 && q.draft)),
-  );
   let numbered = 0;
   const qs = project.qs.map((original) => {
     let q = original;
+    if (q.t === lastChristmasPrompt + " " + lastChristmasScoring)
+      q = { ...q, t: lastChristmasPrompt, scoreNote: lastChristmasScoring };
+    if (!project.hasCorrectJollyOrder) {
+      if (q.s === "Jolly · Flash" && q.t === flashJollyPrompt)
+        return { ...q, round: 3, jolly: true, draft: false };
+      if (q.s === "Jolly" && q.a === pupoAnswer)
+        return { ...q, round: 4, jolly: true, draft: false };
+    }
     if (!project.hasJollyPhoto && q.t === "Indovina chi" && q.a === "Uomo Gatto - Sarabanda") {
       q = { ...q, jollyLabel: "Jolly 1A" };
       if (!q.img) {
@@ -39,10 +50,6 @@ function preparePubQuiz(project) {
       }
     }
     const category = q.t === kelloggPrompt && q.s === "Cucina" ? "Curiosità" : q.s;
-    if (addPupoJolly && q.s === "Jolly" && q.a === pupoAnswer)
-      return { ...q, round: 3, jolly: true, draft: false };
-    if (addPupoJolly && q.s === "Jolly · Flash" && q.t === "Se superi il secondo in una gara di corsa, in che posizione ti trovi?")
-      q = { ...q, draft: true };
     if (project.roundCount) return category === q.s ? q : { ...q, s: category };
 
     const jolly = /^Jolly(?:$|\s)/i.test(category);
@@ -55,7 +62,7 @@ function preparePubQuiz(project) {
     ...project,
     roundCount: pubQuizRounds,
     hasJollyPhoto: true,
-    ...(addPupoJolly ? { hasPupoJolly: true } : {}),
+    hasCorrectJollyOrder: true,
     qs,
   };
 }
