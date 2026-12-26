@@ -9,6 +9,7 @@ import mascots from "../assets/quiz-mascots.webp";
 import question9Video from "../assets/domanda-9.mp4?url";
 import question13Audio from "../assets/domanda-13.mp3?url";
 import roundTwoJollyImage from "../assets/jolly-round-2.png";
+import question37Image from "../assets/domanda-37.jpeg";
 import question38Image from "../assets/domanda-38.jpeg";
 import roundThreeJollyAudio from "../assets/jolly-round-3.mp3?url";
 import { pupoAnswer } from "../pub-quiz";
@@ -53,6 +54,10 @@ const audioSource = computed(() => {
 const hasRoundTwoJollyImage = computed(() =>
   quiz.id === "pub-quiz-docx" && q.value?.round === 2 && q.value.jolly &&
   q.value.a === "Lombardia",
+);
+const hasQuestion37Image = computed(() =>
+  quiz.id === "pub-quiz-docx" && q.value?.round === 4 && !q.value.jolly &&
+  q.value.a === "Quokka.",
 );
 const hasQuestion38Image = computed(() =>
   quiz.id === "pub-quiz-docx" && q.value?.round === 4 && !q.value.jolly &&
@@ -229,6 +234,12 @@ onBeforeUnmount(() => timerControls.value?.pause());
         :src="roundTwoJollyImage"
         class="question-clue"
         alt="Sagoma della regione da indovinare"
+      />
+      <img
+        v-else-if="hasQuestion37Image"
+        :src="question37Image"
+        class="question-clue"
+        alt="Foto dell’animale da riconoscere"
       />
       <img
         v-else-if="hasQuestion38Image"
