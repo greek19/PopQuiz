@@ -4,6 +4,8 @@ import {
   kelloggPrompt,
   lastChristmasPrompt,
   lastChristmasScoring,
+  pastaPrompt,
+  pastaScoring,
   pubQuizQuestions,
   pupoAnswer,
 } from "./pub-quiz.js";
@@ -35,6 +37,8 @@ function preparePubQuiz(project) {
     let q = original;
     if (q.t === lastChristmasPrompt + " " + lastChristmasScoring)
       q = { ...q, t: lastChristmasPrompt, scoreNote: lastChristmasScoring };
+    if (q.t === pastaPrompt + " (1 punto per ogni esatta)")
+      q = { ...q, t: pastaPrompt, scoreNote: pastaScoring };
     if (!project.hasCorrectJollyOrder) {
       if (q.s === "Jolly · Flash" && q.t === flashJollyPrompt)
         return { ...q, round: 3, jolly: true, draft: false };

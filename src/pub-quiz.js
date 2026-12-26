@@ -2,6 +2,8 @@ export const pupoAnswer = "Pupo – Su di noi";
 export const flashJollyPrompt = "Se superi il secondo in una gara di corsa, in che posizione ti trovi?";
 export const lastChristmasPrompt = "In quale anno è uscita la canzone Last Christmas?";
 export const lastChristmasScoring = "2 punti per anno esatto, 1 punto per un anno in più o meno.";
+export const pastaPrompt = "Come si chiamano questi tipi di pasta?";
+export const pastaScoring = "1 punto per ogni risposta esatta.";
 export const kelloggPrompt = "Per quale bizzarro motivo originale John Harvey Kellogg inventò i cereali per la colazione alla fine del XIX secolo?";
 
 export const pubQuizQuestions = [
@@ -45,7 +47,7 @@ export const pubQuizQuestions = [
   ["Musica", "Quale opera di Giacomo Puccini rimase incompiuta alla sua morte e fu completata da Franco Alfano?", "Turandot", [], {}],
   ["Sport", "In quale mondiale di calcio è stato introdotto il VAR?", "Russia 2018.", [], {}],
   ["Animali", "Come si chiama questo animale?", "Quokka.", [], {"media": "Foto"}],
-  ["Cucina", "Come si chiamano questi tipi di pasta? (1 punto per ogni esatta)", "Mafalde, Fregula, Mezze penne lisce", [], {"media": "Foto", "partial": true, "points": 3}],
+  ["Cucina", pastaPrompt, "Mafalde, Fregula, Mezze penne lisce", [], {"media": "Foto", "partial": true, "points": 3, "scoreNote": pastaScoring}],
   ["Matematica", "Quanto misura la somma degli angoli interni di un esagono?", "720 gradi.", [], {}],
   ["Sport", "Quale atleta ha vinto più medaglie d’oro olimpiche nella storia?", "Michael Phelps", ["Usain Bolt", "Larisa Latynina", "Michael Phelps", "Marit Bjørgen"], {}],
   ["Jolly", "Indovina la canzone o l’artista…", pupoAnswer, [], {"media": "Audio"}],
