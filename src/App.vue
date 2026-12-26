@@ -102,7 +102,7 @@ async function manage(copy) {
   const projects = [...db.value.projects],
     i = selected.value;
   if (copy)
-    projects.unshift({ ...projects[i], title: projects[i].title + " (copia)" });
+    projects.unshift({ ...projects[i], id: undefined, title: projects[i].title + " (copia)" });
   else if (confirm("Eliminare il quiz?")) projects.splice(i, 1);
   else return;
   if (await save({ projects })) navigate("home");
@@ -188,10 +188,14 @@ start();
             <div class="details">
               <h3>{{ q.title }}</h3>
               <p>
-                <Layers />{{ q.qs.length }}
-                {{ q.qs.length === 1 ? "domanda" : "domande" }} ·
-                {{ sections(q).length }}
-                {{ sections(q).length === 1 ? "sezione" : "sezioni" }}
+                <Layers />
+                <template v-if="q.roundCount">
+                  {{ q.qs.filter((question) => !question.jolly && !question.draft).length }} domande · {{ q.roundCount }} round
+                </template>
+                <template v-else>
+                  {{ q.qs.length }} {{ q.qs.length === 1 ? "domanda" : "domande" }} ·
+                  {{ sections(q).length }} {{ sections(q).length === 1 ? "sezione" : "sezioni" }}
+                </template>
               </p>
               <footer class="row">
                 <button class="dark" @click="open('play', i)">

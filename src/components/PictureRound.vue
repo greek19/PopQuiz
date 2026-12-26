@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { Clock3, Pause, Zap } from "@lucide/vue";
 import { defaultSeconds, overtimeSeconds, useCountdown } from "../countdown";
-const props = defineProps(["question", "saved", "revealed", "award"]);
+const props = defineProps(["question", "saved", "revealed", "award", "nextLabel"]);
 const { question, saved } = props;
 const emit = defineEmits(["lock", "checkpoint"]);
 const side = 5,
@@ -57,7 +57,7 @@ watch(progress, (remaining) => {
 
 function reveal() {
   pause();
-  uncover(total);
+  if (!props.nextLabel) uncover(total);
   emit("lock", points.value);
 }
 defineExpose({ pause });
@@ -95,7 +95,7 @@ defineExpose({ pause });
         </button>
         <button v-else-if="phase === 'paused'" @click="run">Riprendi</button>
         <button @click="addTime">+{{ overtimeSeconds }} s</button>
-        <button @click="reveal">Mostra soluzione</button>
+        <button @click="reveal">{{ nextLabel || "Mostra soluzione" }}</button>
       </div>
     </template>
   </div>

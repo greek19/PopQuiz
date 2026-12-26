@@ -1098,3 +1098,49 @@ main.game {
   color: var(--ink);
   padding: 12px 16px;
 }
+
+.round-review {
+  max-width: 860px;
+  margin-inline: auto;
+}
+.round-review-list {
+  display: grid;
+  gap: 14px;
+  margin-block: 20px;
+}
+.round-answer {
+  padding: clamp(14px, 3vw, 24px);
+  background: #100733;
+  border: 1px solid #9065ff;
+  border-radius: 16px;
+  text-align: left;
+}
+.round-answer h3,
+.round-answer p {
+  margin: 0 0 8px;
+}
+.round-answer .round-solution {
+  color: #ffde17;
+  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+.round-review-teams,
+.editor-round-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.round-review-teams .team {
+  margin: 4px 0 0;
+}
+.round-review-teams select {
+  width: auto;
+  margin: 0 0 0 8px;
+}
+.editor-round + .editor-round {
+  margin-top: 24px;
+}
+.editor-round-actions {
+  margin-top: 12px;
+}

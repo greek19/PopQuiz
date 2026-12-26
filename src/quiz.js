@@ -18,35 +18,65 @@ function question(s = "", t = "", a = "", o = []) {
 }
 const pubQuizId = "pub-quiz-docx";
 
+export const roundQuestionLimit = 10;
+const pubQuizRounds = 5;
+
+function preparePubQuiz(project) {
+  let numbered = 0;
+  const qs = project.qs.map((q) => {
+    const category = q.t === kelloggPrompt && q.s === "Cucina" ? "Curiosità" : q.s;
+    if (project.roundCount) return category === q.s ? q : { ...q, s: category };
+
+    const jolly = /^Jolly(?:$|\s)/i.test(category);
+    if (!jolly) numbered++;
+    const round = Math.min(pubQuizRounds, Math.max(1, Math.ceil(numbered / roundQuestionLimit)));
+    const draft = (jolly && q.a === "Pupo – Su di noi") || (!jolly && numbered > pubQuizRounds * roundQuestionLimit);
+    return { ...q, s: category, round, jolly, ...(draft ? { draft } : {}) };
+  });
+  return { ...project, roundCount: pubQuizRounds, qs };
+}
+
 function withPubQuiz(data) {
-  if (data.pubQuizImported) {
-    return {
-      ...data,
-      projects: data.projects.map((project) => {
-        if (project.id !== pubQuizId) return project;
-        const qs = project.qs.map((q) =>
-          q.t === kelloggPrompt && q.s === "Cucina" ? { ...q, s: "Curiosità" } : q,
-        );
-        return { ...project, qs };
-      }),
-    };
+  const projects = data.projects.map((project) =>
+    project.id === pubQuizId ? preparePubQuiz(project) : project,
+  );
+  if (!data.pubQuizImported && !projects.some((project) => project.id === pubQuizId)) {
+    projects.unshift(preparePubQuiz({
+      id: pubQuizId,
+      title: "Pub Quiz",
+      cover: 1,
+      ordered: true,
+      qs: pubQuizQuestions.map(([category, prompt, answer, options, extra]) => ({
+        ...question(category, prompt, answer, options),
+        points: 1,
+        ...extra,
+      })),
+    }));
   }
-
-  const projects = data.projects.some((project) => project.id === pubQuizId)
-    ? data.projects
-    : [{
-        id: pubQuizId,
-        title: "Pub Quiz",
-        cover: 1,
-        ordered: true,
-        qs: pubQuizQuestions.map(([category, prompt, answer, options, extra]) => ({
-          ...question(category, prompt, answer, options),
-          points: 1,
-          ...extra,
-        })),
-      }, ...data.projects];
-
   return { ...data, pubQuizImported: true, projects };
+}
+
+export function questionsInRound(quiz, round) {
+  const entries = quiz.qs.flatMap((question, index) =>
+    question.round === round ? [{ question, index }] : [],
+  );
+  const ordered = [
+    ...entries.filter(({ question }) => !question.jolly),
+    ...entries.filter(({ question }) => question.jolly),
+  ];
+  let number = 0;
+  return ordered.map((entry) => ({
+    ...entry,
+    label: entry.question.jolly ? "Jolly"
+      : entry.question.draft ? "Bozza"
+        : "Domanda " + ++number,
+  }));
+}
+
+export function playableRoundQuestions(quiz) {
+  return Array.from({ length: quiz.roundCount }, (_, index) =>
+    questionsInRound(quiz, index + 1).filter(({ question }) => !question.draft),
+  ).flat();
 }
 
 function initial() {

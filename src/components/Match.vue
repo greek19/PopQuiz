@@ -4,20 +4,30 @@ import { Play, Trophy, Zap } from "@lucide/vue";
 import PictureRound from "./PictureRound.vue";
 import QuestionTimer from "./QuestionTimer.vue";
 import Ranking from "./Ranking.vue";
+import RoundReview from "./RoundReview.vue";
 import mascots from "../assets/quiz-mascots.webp";
-import { sections } from "../quiz";
+import { playableRoundQuestions, sections } from "../quiz";
 import { checkpointMatch, state, save } from "../storage";
 
 const props = defineProps(["session"]);
 const emit = defineEmits(["finish"]);
 const { id, quiz, progress } = props.session;
-const qs = quiz.ordered
-  ? quiz.qs
-  : sections(quiz).flatMap((category) => quiz.qs.filter((q) => q.s === category));
+const entries = quiz.roundCount ? playableRoundQuestions(quiz) : null;
+const qs = entries?.map(({ question }) => question) ??
+  (quiz.ordered ? quiz.qs : sections(quiz).flatMap((category) =>
+    quiz.qs.filter((q) => q.s === category),
+  ));
 const game = ref(progress);
 const i = computed(() => game.value.index);
 const teams = computed(() => game.value.teams);
 const q = computed(() => qs[i.value]);
+const roundEntries = computed(() =>
+  entries?.filter(({ question }) => question.round === q.value?.round),
+);
+const nextInRound = computed(() => qs[i.value + 1]?.round === q.value?.round);
+const nextLabel = computed(() =>
+  nextInRound.value ? "Prossima domanda" : "Mostra risposte del round",
+);
 const reveal = computed(() => game.value.phase === "solution");
 const timerControls = ref();
 const hits = computed({
@@ -36,7 +46,19 @@ function advance(update) {
 
 function lock(award) {
   timerControls.value?.pause();
-  advance({ award, phase: "solution" });
+  if (!entries) {
+    advance({ award, phase: "solution" });
+    return;
+  }
+  advance({
+    phase: nextInRound.value ? "question" : "round-review",
+    index: nextInRound.value ? i.value + 1 : i.value,
+    timer: null,
+    ...(q.value.type === 3 ? {
+      roundAwards: { ...game.value.roundAwards, [entries[i.value].index]: award },
+    } : {}),
+  });
+  window.scrollTo(0, 0);
 }
 
 function partialScore(team, points) {
@@ -66,6 +88,34 @@ function score() {
   window.scrollTo(0, 0);
 }
 
+function roundScore(question, team, points) {
+  const scores = game.value.roundScores ?? {};
+  advance({
+    roundScores: { ...scores, [question]: { ...scores[question], [team]: points } },
+  });
+}
+
+function confirmRound() {
+  const scores = Object.values(game.value.roundScores ?? {});
+  const scoredTeams = teams.value.map((team, j) => {
+    const points = scores.map((score) => score[j] ?? 0);
+    return {
+      ...team,
+      hits: team.hits + points.filter((points) => points > 0).length,
+      score: team.score + points.reduce((sum, points) => sum + points, 0),
+    };
+  });
+  const nextIndex = i.value + 1;
+  advance({
+    teams: scoredTeams,
+    index: nextIndex,
+    phase: nextIndex < qs.length ? "round-ready" : "board",
+    roundScores: {},
+    roundAwards: {},
+  });
+  window.scrollTo(0, 0);
+}
+
 async function finish() {
   const history = state.value.history;
   const result = {
@@ -87,10 +137,28 @@ onBeforeUnmount(() => timerControls.value?.pause());
     <div v-if="game.phase === 'intro'" class="match-intro">
       <img :src="mascots" alt="Un cagnolino e un procione si danno il cinque" />
       <h2>Il quiz sta per iniziare!</h2>
-      <p>{{ quiz.title }} · {{ qs.length }} domande</p>
-      <p>Il timer parte appena compare la prima domanda.</p>
+      <p>{{ quiz.title }} · {{ entries ? quiz.roundCount + " round" : qs.length + " domande" }}</p>
+      <p v-if="entries">Le risposte si vedono alla fine di ogni round.</p>
+      <p v-else>Il timer parte appena compare la prima domanda.</p>
       <button class="primary" @click="advance({ phase: 'question' })">
         <Play fill="currentColor" aria-hidden="true" />Via al quiz
+      </button>
+    </div>
+    <RoundReview
+      v-else-if="game.phase === 'round-review'"
+      :round="q.round"
+      :entries="roundEntries"
+      :teams="teams"
+      :scores="game.roundScores ?? {}"
+      :awards="game.roundAwards ?? {}"
+      @score="roundScore"
+      @confirm="confirmRound"
+    />
+    <div v-else-if="game.phase === 'round-ready'" class="match-intro">
+      <h2>Round {{ q.round }} di {{ quiz.roundCount }}</h2>
+      <Ranking :teams="teams" :total="i" />
+      <button class="primary" @click="advance({ phase: 'question' })">
+        <Play fill="currentColor" aria-hidden="true" />Inizia round {{ q.round }}
       </button>
     </div>
     <template v-else-if="game.phase === 'board'"
@@ -106,13 +174,16 @@ onBeforeUnmount(() => timerControls.value?.pause());
     <template v-else>
       <div class="roundhead">
         <span class="category">{{ q.s }}</span
-        ><b>{{ i + 1 }} / {{ qs.length }}</b
+        ><b v-if="entries">Round {{ q.round }} / {{ quiz.roundCount }} · {{ entries[i].label }}</b>
+        <b v-else>{{ i + 1 }} / {{ qs.length }}</b
         ><strong v-if="q.type !== 3"
           ><Zap fill="currentColor" />{{ q.points }} pt</strong
         >
       </div>
       <div class="track">
-        <div :style="{ width: ((i + 1) / qs.length) * 100 + '%' }"></div>
+        <div :style="{ width: (entries
+          ? (roundEntries.indexOf(entries[i]) + 1) / roundEntries.length
+          : (i + 1) / qs.length) * 100 + '%' }"></div>
       </div>
       <h2>{{ q.t }}</h2>
       <PictureRound
@@ -123,6 +194,7 @@ onBeforeUnmount(() => timerControls.value?.pause());
         :saved="game.timer"
         :revealed="reveal"
         :award="game.award"
+        :next-label="entries ? nextLabel : undefined"
         @checkpoint="advance({ timer: $event })"
         @lock="lock"
       />
@@ -167,7 +239,7 @@ onBeforeUnmount(() => timerControls.value?.pause());
           :saved="game.timer"
           @checkpoint="advance({ timer: $event })"
         />
-        <button class="primary" @click="lock(0)">Mostra soluzione</button>
+        <button class="primary" @click="lock(0)">{{ entries ? nextLabel : "Mostra soluzione" }}</button>
       </template>
     </template
     >
