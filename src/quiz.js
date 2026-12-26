@@ -1,4 +1,4 @@
-import { pubQuizQuestions } from "./pub-quiz.js";
+import { kelloggPrompt, pubQuizQuestions } from "./pub-quiz.js";
 
 const types = [
   "Scelta multipla",
@@ -19,7 +19,18 @@ function question(s = "", t = "", a = "", o = []) {
 const pubQuizId = "pub-quiz-docx";
 
 function withPubQuiz(data) {
-  if (data.pubQuizImported) return data;
+  if (data.pubQuizImported) {
+    return {
+      ...data,
+      projects: data.projects.map((project) => {
+        if (project.id !== pubQuizId) return project;
+        const qs = project.qs.map((q) =>
+          q.t === kelloggPrompt && q.s === "Cucina" ? { ...q, s: "Curiosità" } : q,
+        );
+        return { ...project, qs };
+      }),
+    };
+  }
 
   const projects = data.projects.some((project) => project.id === pubQuizId)
     ? data.projects

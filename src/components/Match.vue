@@ -1,69 +1,104 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
+import { Play, Trophy, Zap } from "@lucide/vue";
 import PictureRound from "./PictureRound.vue";
 import QuestionTimer from "./QuestionTimer.vue";
-import { Trophy, Zap } from "@lucide/vue";
 import Ranking from "./Ranking.vue";
+import mascots from "../assets/quiz-mascots.webp";
 import { sections } from "../quiz";
-import { state, save } from "../storage";
-const { quiz, players } = defineProps(["quiz", "players"]),
-  emit = defineEmits(["finish"]);
-const teams = ref(players.map((t) => ({ ...t }))),
-  qs = quiz.ordered
-    ? quiz.qs
-    : sections(quiz).flatMap((s) => quiz.qs.filter((q) => q.s === s)),
-  i = ref(0),
-  q = computed(() => qs[i.value]),
-  reveal = ref(false),
-  hits = ref([]),
-  partialScores = ref({}),
-  board = ref(false);
-const award = ref(0);
-function lock(points) {
-  award.value = points;
-  reveal.value = true;
+import { checkpointMatch, state, save } from "../storage";
+
+const props = defineProps(["session"]);
+const emit = defineEmits(["finish"]);
+const { id, quiz, progress } = props.session;
+const qs = quiz.ordered
+  ? quiz.qs
+  : sections(quiz).flatMap((category) => quiz.qs.filter((q) => q.s === category));
+const game = ref(progress);
+const i = computed(() => game.value.index);
+const teams = computed(() => game.value.teams);
+const q = computed(() => qs[i.value]);
+const reveal = computed(() => game.value.phase === "solution");
+const timerControls = ref();
+const hits = computed({
+  get: () => game.value.hits,
+  set: (hits) => advance({ hits }),
+});
+
+function advance(update) {
+  game.value = {
+    ...game.value,
+    ...update,
+    revision: (game.value.revision ?? 0) + 1,
+  };
+  checkpointMatch(id, game.value);
 }
+
+function lock(award) {
+  timerControls.value?.pause();
+  advance({ award, phase: "solution" });
+}
+
+function partialScore(team, points) {
+  advance({ partialScores: { ...game.value.partialScores, [team]: points } });
+}
+
 function score() {
   const current = q.value;
-  if (current.partial && current.type !== 3) {
-    teams.value.forEach((team, j) => {
-      const points = partialScores.value[j] ?? 0;
-      if (points > 0) {
-        team.hits++;
-        team.score += points;
-      }
-    });
-  } else {
-    hits.value.forEach((j) => {
-      teams.value[j].hits++;
-      teams.value[j].score += current.type === 3 ? award.value : current.points;
-    });
-  }
-  hits.value = [];
-  partialScores.value = {};
-  reveal.value = false;
-  i.value++;
-  board.value = !q.value || (!quiz.ordered && current.s !== q.value.s);
+  const nextIndex = i.value + 1;
+  const next = qs[nextIndex];
+  const scoredTeams = teams.value.map((team, j) => {
+    const partial = current.partial && current.type !== 3;
+    const points = partial
+      ? (game.value.partialScores[j] ?? 0)
+      : (current.type === 3 ? game.value.award : current.points);
+    const scored = partial ? points > 0 : hits.value.includes(j);
+    return scored ? { ...team, hits: team.hits + 1, score: team.score + points } : team;
+  });
+  advance({
+    teams: scoredTeams,
+    index: nextIndex,
+    phase: !next || (!quiz.ordered && current.s !== next.s) ? "board" : "question",
+    hits: [],
+    partialScores: {},
+    timer: null,
+  });
   window.scrollTo(0, 0);
 }
+
 async function finish() {
+  const history = state.value.history;
   const result = {
+    matchId: id,
     teams: teams.value,
     title: quiz.title,
     n: qs.length,
     date: new Date().toLocaleString("it-IT"),
   };
-  if (await save({ history: [result, ...state.value.history] })) emit("finish");
+  if (!history.some((entry) => entry.matchId === id) &&
+      !await save({ history: [result, ...history] })) return;
+  emit("finish");
 }
+
+onBeforeUnmount(() => timerControls.value?.pause());
 </script>
 <template>
   <section class="panel stage">
-    <template v-if="board"
+    <div v-if="game.phase === 'intro'" class="match-intro">
+      <img :src="mascots" alt="Un cagnolino e un procione si danno il cinque" />
+      <h2>Il quiz sta per iniziare!</h2>
+      <p>{{ quiz.title }} · {{ qs.length }} domande</p>
+      <p>Il timer parte appena compare la prima domanda.</p>
+      <button class="primary" @click="advance({ phase: 'question' })">
+        <Play fill="currentColor" aria-hidden="true" />Via al quiz
+      </button>
+    </div>
+    <template v-else-if="game.phase === 'board'"
       ><Trophy class="cup" />
       <h2>{{ q ? "Fine sezione · " + qs[i - 1].s : "Classifica finale" }}</h2>
       <Ranking :teams="teams" :total="i" /><button
         class="primary"
-        @click="q ? (board = false) : finish()"
+        @click="q ? advance({ phase: 'question' }) : finish()"
       >
         {{ q ? "Prossima sezione" : "Salva e termina" }}
       </button></template
@@ -80,7 +115,17 @@ async function finish() {
         <div :style="{ width: ((i + 1) / qs.length) * 100 + '%' }"></div>
       </div>
       <h2>{{ q.t }}</h2>
-      <PictureRound v-if="q.type === 3" :key="i" :question="q" @lock="lock" />
+      <PictureRound
+        v-if="q.type === 3"
+        :key="i"
+        ref="timerControls"
+        :question="q"
+        :saved="game.timer"
+        :revealed="reveal"
+        :award="game.award"
+        @checkpoint="advance({ timer: $event })"
+        @lock="lock"
+      />
       <img v-else-if="q.img" :src="q.img" alt="Indizio" />
       <p v-else-if="q.media" class="media-note">{{ q.media }} da aggiungere</p>
       <div v-if="q.type !== 3" class="answers">
@@ -99,7 +144,7 @@ async function finish() {
           <p>Assegna i punti a ciascuna squadra o giocatore.</p>
           <label class="team partial-team" v-for="(t, j) in teams" :key="j">
             {{ t.name }}
-            <select :value="partialScores[j] ?? 0" @change="partialScores[j] = +$event.target.value">
+            <select :value="game.partialScores[j] ?? 0" @change="partialScore(j, +$event.target.value)">
               <option v-for="n in q.points + 1" :key="n" :value="n">{{ n }} pt</option>
             </select>
           </label>
@@ -115,8 +160,14 @@ async function finish() {
         </div></template
       >
       <template v-else-if="q.type !== 3">
-        <QuestionTimer :key="i" :seconds="q.seconds" />
-        <button class="primary" @click="reveal = true">Mostra soluzione</button>
+        <QuestionTimer
+          :key="i"
+          ref="timerControls"
+          :seconds="q.seconds"
+          :saved="game.timer"
+          @checkpoint="advance({ timer: $event })"
+        />
+        <button class="primary" @click="lock(0)">Mostra soluzione</button>
       </template>
     </template
     >

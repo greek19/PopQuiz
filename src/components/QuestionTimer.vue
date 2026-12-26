@@ -1,27 +1,26 @@
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { Clock3 } from "@lucide/vue";
 import { defaultSeconds, overtimeSeconds, useCountdown } from "../countdown";
 
-const props = defineProps({ seconds: Number });
-const duration = ref(props.seconds ?? defaultSeconds);
-const { phase, seconds, progress, run, pause, addTime, reset } =
-  useCountdown(duration.value);
+const props = defineProps({ seconds: Number, saved: Object });
+const emit = defineEmits(["checkpoint"]);
+const { phase, seconds, progress, run, pause, addTime, setTime } =
+  useCountdown(props.seconds ?? defaultSeconds, props.saved, (timer) => emit("checkpoint", timer));
+const duration = ref(null);
 
-const validDuration = () => Number.isInteger(duration.value) && duration.value > 0;
-function updateDuration(event) {
-  duration.value = event.target.valueAsNumber;
-  if (validDuration()) reset(duration.value);
+function applyDuration() {
+  setTime(duration.value);
 }
 
-function extend() {
-  if (phase.value === "ready") {
-    duration.value += overtimeSeconds;
-    reset(duration.value);
-    return;
-  }
-  addTime();
-}
+watch([phase, seconds], ([status, remaining]) => {
+  if (status === "paused") duration.value = remaining || props.seconds || defaultSeconds;
+}, { immediate: true });
+
+onMounted(() => {
+  if (phase.value === "ready") run();
+});
+defineExpose({ pause });
 </script>
 
 <template>
@@ -29,33 +28,21 @@ function extend() {
     <div class="meter">
       <b><Clock3 aria-hidden="true" />{{ seconds }} s</b>
       <span v-if="phase === 'expired'" role="status">Tempo scaduto</span>
-      <label v-else-if="phase === 'ready'" class="timer-duration">
-        Durata (s)
-        <input
-          type="number"
-          min="1"
-          step="1"
-          :value="Number.isFinite(duration) ? duration : ''"
-          @input="updateDuration"
-        />
-      </label>
     </div>
     <div class="clock" aria-hidden="true">
       <div :style="{ width: progress * 100 + '%' }"></div>
     </div>
     <div class="row controls">
       <button v-if="phase === 'running'" @click="pause">Pausa</button>
-      <button
-        v-else
-        :disabled="phase === 'expired' || !validDuration()"
-        @click="run"
-      >
-        {{ phase === "ready" ? "Avvia timer" : "Riprendi" }}
-      </button>
-      <button
-        :disabled="phase === 'ready' && !validDuration()"
-        @click="extend"
-      >+{{ overtimeSeconds }} s</button>
+      <button v-else-if="phase === 'paused'" @click="run">Riprendi</button>
+      <button @click="addTime">+{{ overtimeSeconds }} s</button>
     </div>
+    <form v-if="phase === 'paused'" class="row controls" @submit.prevent="applyDuration">
+      <label class="timer-duration">
+        Tempo rimanente (s)
+        <input type="number" min="1" step="1" required v-model="duration" />
+      </label>
+      <button>Imposta tempo</button>
+    </form>
   </div>
 </template>

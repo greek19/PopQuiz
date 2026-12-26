@@ -1,3 +1,5 @@
+export const kelloggPrompt = "Per quale bizzarro motivo originale John Harvey Kellogg inventò i cereali per la colazione alla fine del XIX secolo?";
+
 export const pubQuizQuestions = [
   ["Musica", "Quale cantante è conosciuto come il Re del Rock and Roll?", "Elvis Presley.", [], {}],
   ["Geografia", "Qual è la capitale della Mongolia?", "Ulan Bator (Ulaanbaatar).", [], {}],
@@ -43,7 +45,7 @@ export const pubQuizQuestions = [
   ["Matematica", "Quanto misura la somma degli angoli interni di un esagono?", "720 gradi.", [], {}],
   ["Sport", "Quale atleta ha vinto più medaglie d’oro olimpiche nella storia?", "Michael Phelps", ["Usain Bolt", "Larisa Latynina", "Michael Phelps", "Marit Bjørgen"], {}],
   ["Jolly", "Indovina la canzone o l’artista…", "Pupo – Su di noi", [], {"media": "Audio"}],
-  ["Cucina", "Per quale bizzarro motivo originale John Harvey Kellogg inventò i cereali per la colazione alla fine del XIX secolo?", "Come cibo semplice e insipido per scoraggiare i desideri peccaminosi e la masturbazione", ["Per smaltire un enorme surplus di mais avariato", "Come cibo semplice e insipido per scoraggiare i desideri peccaminosi e la masturbazione", "Come cura sperimentale per limitare la dissenteria", "Per fornire un pasto economico ed energetico ai minatori del Michigan"], {}],
+  ["Curiosità", kelloggPrompt, "Come cibo semplice e insipido per scoraggiare i desideri peccaminosi e la masturbazione", ["Per smaltire un enorme surplus di mais avariato", "Come cibo semplice e insipido per scoraggiare i desideri peccaminosi e la masturbazione", "Come cura sperimentale per limitare la dissenteria", "Per fornire un pasto economico ed energetico ai minatori del Michigan"], {}],
   ["Cinema", "\"Chi sa fare sa capire\" è una frase legata a quale film del trio Aldo, Giovanni, e Giacomo?", "Chiedimi se sono felice", [], {}],
   ["Sport", "Quale stile ufficiale del nuoto ha una regola unica per cui, subito dopo la partenza e dopo ogni virata, è consentita una sola gambata a delfino subacquea prima della bracciata?", "La rana", [], {}],
   ["Arti manuali", "Quale celebre punto di ricamo prevede di avvolgere il filo intorno all'ago una o più volte prima di reinserire la punta nel tessuto nello stesso punto o vicinissimo, creando un piccolo nodo in rilievo?", "Nodino francese", ["Punto erba", "Punto margherita", "Punto catenella", "Nodino francese"], {}],

@@ -18,6 +18,10 @@ import {
 } from "@lucide/vue";
 import {
   state as db,
+  activeMatch,
+  beginMatch,
+  clearMatch,
+  matchFailure,
   start,
   save,
   busy,
@@ -37,11 +41,11 @@ const view = ref("home"),
   modal = ref(""),
   selected = ref(-1),
   filter = ref(""),
-  teams = ref([]);
+  starting = ref(false);
 function navigate(page, done = false) {
   if (
     !done &&
-    ["game", "edit"].includes(view.value) &&
+    view.value === "edit" &&
     !confirm("Uscire e perdere i progressi non salvati?")
   )
     return;
@@ -49,6 +53,21 @@ function navigate(page, done = false) {
   modal.value = "";
   filter.value = "";
   window.scrollTo(0, 0);
+}
+async function begin(teams) {
+  if (starting.value) return;
+  if (activeMatch.value && !confirm("Vuoi sostituire la partita salvata con una nuova?")) return;
+  starting.value = true;
+  try {
+    if (await beginMatch(db.value.projects[selected.value], teams)) navigate("game");
+  } finally {
+    starting.value = false;
+  }
+}
+async function complete() {
+  const id = activeMatch.value?.id;
+  navigate("stats", true);
+  if (id) await clearMatch(id);
 }
 function edit(i) {
   selected.value = i;
@@ -89,7 +108,7 @@ async function manage(copy) {
   if (await save({ projects })) navigate("home");
 }
 function guard(e) {
-  if (busy.value || ["game", "edit"].includes(view.value)) {
+  if (busy.value || starting.value || view.value === "edit") {
     e.preventDefault();
     e.returnValue = "";
   }
@@ -133,6 +152,7 @@ start();
     </nav>
   </header>
   <main class="wrap" :class="view" v-if="db">
+    <p v-if="matchFailure" class="match-error" role="alert">{{ matchFailure }}</p>
     <template v-if="view === 'home'">
       <section class="hero">
         <Art :kind="-1" />
@@ -141,6 +161,15 @@ start();
           <p>Crea un quiz e sfida i tuoi amici.</p>
           <button class="primary" @click="edit(-1)"><Plus />Nuovo quiz</button>
         </div>
+      </section>
+      <section v-if="activeMatch" class="panel resume-match">
+        <div>
+          <h2>{{ activeMatch.quiz.title }}</h2>
+          <p>Partita salvata in questo browser</p>
+        </div>
+        <button class="primary" @click="navigate('game')">
+          <Play fill="currentColor" aria-hidden="true" />Riprendi partita
+        </button>
       </section>
       <div class="row bar">
         <h2><Gamepad2 /> I miei quiz</h2>
@@ -219,10 +248,10 @@ start();
       @saved="navigate('home', true)"
     />
     <Match
-      v-else
-      :quiz="db.projects[selected]"
-      :players="teams"
-      @finish="navigate('stats', true)"
+      v-else-if="view === 'game' && activeMatch"
+      :key="activeMatch.id"
+      :session="activeMatch"
+      @finish="complete"
     />
     <Modal
       v-if="modal === 'more'"
@@ -246,10 +275,7 @@ start();
       v-if="['prefs', 'play'].includes(modal)"
       :quiz="db.projects[selected]"
       @close="modal = ''"
-      @begin="
-        teams = $event;
-        navigate('game');
-      "
+      @begin="begin"
     />
   </main>
   <main v-else class="wrap">{{ failure || "Caricamento…" }}</main>

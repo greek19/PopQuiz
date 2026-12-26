@@ -1,32 +1,38 @@
 <script setup>
-import { computed, ref, watch, onUnmounted, onMounted } from "vue";
-import { Clock3, Pause, Play, Zap } from "@lucide/vue";
+import { computed, ref, watch } from "vue";
+import { Clock3, Pause, Zap } from "@lucide/vue";
 import { defaultSeconds, overtimeSeconds, useCountdown } from "../countdown";
-const { question } = defineProps(["question"]);
-const emit = defineEmits(["lock"]);
+const props = defineProps(["question", "saved", "revealed", "award"]);
+const { question, saved } = props;
+const emit = defineEmits(["lock", "checkpoint"]);
 const side = 5,
   total = side * side;
-const { phase, seconds, progress, run, pause, addTime } =
-  useCountdown(question.seconds ?? defaultSeconds);
 const image = ref("loading"),
-  revealed = ref(false),
-  exposed = ref(0),
+  exposed = ref(saved?.exposed ?? 0),
   layer = ref(),
   photo = ref();
-const points = computed(() =>
+const points = computed(() => props.revealed ? props.award :
   Math.round(question.points * (1 - 0.9 * exposed.value)),
 );
-const order = Array.from({ length: total }, (_, i) => i);
-for (let i = total - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-  [order[i], order[j]] = [order[j], order[i]];
+const order = saved?.order ? [...saved.order] : Array.from({ length: total }, (_, i) => i);
+if (!saved?.order) {
+  for (let i = total - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
 }
+const { phase, seconds, progress, run, pause, addTime } =
+  useCountdown(question.seconds ?? defaultSeconds, saved, (timer) =>
+    emit("checkpoint", { ...timer, order, exposed: exposed.value }),
+  );
 let drawn = 0;
 function ready() {
   const img = photo.value;
   layer.value.width = img.naturalWidth;
   layer.value.height = img.naturalHeight;
   image.value = "ready";
+  uncover(props.revealed ? total : Math.floor(exposed.value * total));
+  if (!props.revealed && phase.value === "ready") run();
 }
 // Only the uncovered tiles are copied onto the transparent foreground.
 function uncover(count) {
@@ -44,7 +50,7 @@ function uncover(count) {
   }
 }
 watch(progress, (remaining) => {
-  if (image.value !== "ready" || revealed.value) return;
+  if (image.value !== "ready" || props.revealed) return;
   exposed.value = Math.max(exposed.value, 1 - remaining);
   uncover(Math.floor(exposed.value * total));
 }, { flush: "sync" });
@@ -52,14 +58,9 @@ watch(progress, (remaining) => {
 function reveal() {
   pause();
   uncover(total);
-  revealed.value = true;
   emit("lock", points.value);
 }
-function visibility() {
-  if (document.hidden) pause();
-}
-onMounted(() => document.addEventListener("visibilitychange", visibility));
-onUnmounted(() => document.removeEventListener("visibilitychange", visibility));
+defineExpose({ pause });
 </script>
 <template>
   <div class="round">
@@ -84,20 +85,17 @@ onUnmounted(() => document.removeEventListener("visibilitychange", visibility));
     <p v-if="image === 'loading'">Caricamento…</p>
     <template v-else-if="image === 'error' && !revealed">
       <p>Immagine non disponibile.</p>
-      <button @click="revealed = true; emit('lock', 0)">Salta senza punti</button>
+      <button @click="emit('lock', 0)">Salta senza punti</button>
     </template>
     <template v-else-if="image === 'ready' && !revealed">
       <p v-if="phase === 'expired'" role="status">Tempo scaduto · Punteggio minimo</p>
       <div class="row controls">
-        <button v-if="phase === 'ready'" class="primary" @click="run">
-          <Play />Avvia tempo
-        </button>
-        <button v-else-if="phase === 'running'" class="primary" @click="pause">
+        <button v-if="phase === 'running'" class="primary" @click="pause">
           <Pause />Ferma tempo
         </button>
         <button v-else-if="phase === 'paused'" @click="run">Riprendi</button>
         <button @click="addTime">+{{ overtimeSeconds }} s</button>
-        <button v-if="phase !== 'ready'" @click="reveal">Mostra soluzione</button>
+        <button @click="reveal">Mostra soluzione</button>
       </div>
     </template>
   </div>
