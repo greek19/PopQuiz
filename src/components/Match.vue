@@ -11,6 +11,7 @@ import question13Audio from "../assets/domanda-13.mp3?url";
 import roundTwoJollyImage from "../assets/jolly-round-2.png";
 import question37Image from "../assets/domanda-37.jpeg";
 import question38Image from "../assets/domanda-38.jpeg";
+import question46Image from "../assets/domanda-46.webp";
 import roundThreeJollyAudio from "../assets/jolly-round-3.mp3?url";
 import { pupoAnswer } from "../pub-quiz";
 import { playableRoundQuestions, sections } from "../quiz";
@@ -62,6 +63,10 @@ const hasQuestion37Image = computed(() =>
 const hasQuestion38Image = computed(() =>
   quiz.id === "pub-quiz-docx" && q.value?.round === 4 && !q.value.jolly &&
   q.value.a === "Mafalde, Fregula, Mezze penne lisce",
+);
+const hasQuestion46Image = computed(() =>
+  quiz.id === "pub-quiz-docx" && q.value?.round === 5 && !q.value.jolly &&
+  q.value.a === "Tanzania",
 );
 const reveal = computed(() => game.value.phase === "solution");
 const timerControls = ref();
@@ -246,6 +251,12 @@ onBeforeUnmount(() => timerControls.value?.pause());
         :src="question38Image"
         class="question-clue"
         alt="Foto della pasta da riconoscere"
+      />
+      <img
+        v-else-if="hasQuestion46Image"
+        :src="question46Image"
+        class="question-clue"
+        alt="Bandiera da riconoscere"
       />
       <video
         v-else-if="!reveal && hasQuestion9Video"
