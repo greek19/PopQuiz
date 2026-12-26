@@ -1,3 +1,4 @@
+import jollyPhoto from "./assets/jolly-1a.jpeg?inline";
 import { kelloggPrompt, pubQuizQuestions } from "./pub-quiz.js";
 
 const types = [
@@ -23,7 +24,16 @@ const pubQuizRounds = 5;
 
 function preparePubQuiz(project) {
   let numbered = 0;
-  const qs = project.qs.map((q) => {
+  const qs = project.qs.map((original) => {
+    let q = original;
+    if (!project.hasJollyPhoto && q.t === "Indovina chi" && q.a === "Uomo Gatto - Sarabanda") {
+      q = { ...q, jollyLabel: "Jolly 1A" };
+      if (!q.img) {
+        delete q.media;
+        q.type = 3;
+        q.img = jollyPhoto;
+      }
+    }
     const category = q.t === kelloggPrompt && q.s === "Cucina" ? "Curiosità" : q.s;
     if (project.roundCount) return category === q.s ? q : { ...q, s: category };
 
@@ -33,7 +43,7 @@ function preparePubQuiz(project) {
     const draft = (jolly && q.a === "Pupo – Su di noi") || (!jolly && numbered > pubQuizRounds * roundQuestionLimit);
     return { ...q, s: category, round, jolly, ...(draft ? { draft } : {}) };
   });
-  return { ...project, roundCount: pubQuizRounds, qs };
+  return { ...project, roundCount: pubQuizRounds, hasJollyPhoto: true, qs };
 }
 
 function withPubQuiz(data) {
@@ -67,7 +77,7 @@ export function questionsInRound(quiz, round) {
   let number = 0;
   return ordered.map((entry) => ({
     ...entry,
-    label: entry.question.jolly ? "Jolly"
+    label: entry.question.jolly ? (entry.question.jollyLabel ?? "Jolly")
       : entry.question.draft ? "Bozza"
         : "Domanda " + ++number,
   }));

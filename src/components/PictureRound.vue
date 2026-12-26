@@ -65,7 +65,7 @@ defineExpose({ pause });
 <template>
   <div class="round">
     <div class="meter">
-      <strong><Zap fill="currentColor" />{{ points }} pt</strong
+      <strong v-if="!nextLabel"><Zap fill="currentColor" />{{ points }} pt</strong
       ><b><Clock3 />{{ seconds }} s</b>
     </div>
     <div class="clock">
@@ -85,10 +85,10 @@ defineExpose({ pause });
     <p v-if="image === 'loading'">Caricamento…</p>
     <template v-else-if="image === 'error' && !revealed">
       <p>Immagine non disponibile.</p>
-      <button @click="emit('lock', 0)">Salta senza punti</button>
+      <button @click="emit('lock', 0)">{{ nextLabel || "Salta senza punti" }}</button>
     </template>
     <template v-else-if="image === 'ready' && !revealed">
-      <p v-if="phase === 'expired'" role="status">Tempo scaduto · Punteggio minimo</p>
+      <p v-if="phase === 'expired'" role="status">Tempo scaduto<template v-if="!nextLabel"> · Punteggio minimo</template></p>
       <div class="row controls">
         <button v-if="phase === 'running'" class="primary" @click="pause">
           <Pause />Ferma tempo

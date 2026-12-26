@@ -138,7 +138,7 @@ function remove(i) {
       </template>
       <div class="score row" v-for="{ question: q, index, label } in group.entries" :key="index">
         <strong><small>{{ label }} · {{ q.s }}<template v-if="q.jolly && q.draft"> · Bozza</template></small><br />{{ q.t }}</strong>
-        <small class="push">{{ q.points }} pt</small>
+        <small v-if="!group.round" class="push">{{ q.points }} pt</small>
         <button aria-label="Modifica domanda" @click="ask(index)"><Pencil /></button>
         <button aria-label="Elimina domanda" @click="remove(index)"><Trash2 /></button>
       </div>
@@ -196,10 +196,10 @@ function remove(i) {
             required
         /></label>
         <p v-if="temp.type === 3">
-          La foto parte sfocata. Si scoprono 25 riquadri in ordine casuale. Il
-          punteggio scende fino al 10% del massimo.
+          La foto parte sfocata. Si scoprono 25 riquadri in ordine casuale.
+          <template v-if="!temp.round">Il punteggio scende fino al 10% del massimo.</template>
         </p>
-        <label
+        <label v-if="!temp.round"
           >{{ temp.type === 3 ? "Punti iniziali" : "Punti"
           }}<input
             type="number"

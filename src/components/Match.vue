@@ -24,6 +24,12 @@ const q = computed(() => qs[i.value]);
 const roundEntries = computed(() =>
   entries?.filter(({ question }) => question.round === q.value?.round),
 );
+const roundScores = computed(() => Object.fromEntries(
+  Object.entries(game.value.roundScores ?? {}).map(([question, scores]) => [
+    question,
+    Object.fromEntries(Object.entries(scores).map(([team, points]) => [team, Math.min(points, 3)])),
+  ]),
+));
 const nextInRound = computed(() => qs[i.value + 1]?.round === q.value?.round);
 const nextLabel = computed(() =>
   nextInRound.value ? "Prossima domanda" : "Mostra risposte del round",
@@ -54,9 +60,6 @@ function lock(award) {
     phase: nextInRound.value ? "question" : "round-review",
     index: nextInRound.value ? i.value + 1 : i.value,
     timer: null,
-    ...(q.value.type === 3 ? {
-      roundAwards: { ...game.value.roundAwards, [entries[i.value].index]: award },
-    } : {}),
   });
   window.scrollTo(0, 0);
 }
@@ -89,14 +92,14 @@ function score() {
 }
 
 function roundScore(question, team, points) {
-  const scores = game.value.roundScores ?? {};
+  const scores = roundScores.value;
   advance({
     roundScores: { ...scores, [question]: { ...scores[question], [team]: points } },
   });
 }
 
 function confirmRound() {
-  const scores = Object.values(game.value.roundScores ?? {});
+  const scores = Object.values(roundScores.value);
   const scoredTeams = teams.value.map((team, j) => {
     const points = scores.map((score) => score[j] ?? 0);
     return {
@@ -111,7 +114,6 @@ function confirmRound() {
     index: nextIndex,
     phase: nextIndex < qs.length ? "round-ready" : "board",
     roundScores: {},
-    roundAwards: {},
   });
   window.scrollTo(0, 0);
 }
@@ -149,8 +151,7 @@ onBeforeUnmount(() => timerControls.value?.pause());
       :round="q.round"
       :entries="roundEntries"
       :teams="teams"
-      :scores="game.roundScores ?? {}"
-      :awards="game.roundAwards ?? {}"
+      :scores="roundScores"
       @score="roundScore"
       @confirm="confirmRound"
     />
@@ -176,7 +177,7 @@ onBeforeUnmount(() => timerControls.value?.pause());
         <span class="category">{{ q.s }}</span
         ><b v-if="entries">Round {{ q.round }} / {{ quiz.roundCount }} · {{ entries[i].label }}</b>
         <b v-else>{{ i + 1 }} / {{ qs.length }}</b
-        ><strong v-if="q.type !== 3"
+        ><strong v-if="!entries && q.type !== 3"
           ><Zap fill="currentColor" />{{ q.points }} pt</strong
         >
       </div>
