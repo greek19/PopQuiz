@@ -6,6 +6,7 @@ import QuestionTimer from "./QuestionTimer.vue";
 import Ranking from "./Ranking.vue";
 import RoundReview from "./RoundReview.vue";
 import mascots from "../assets/quiz-mascots.webp";
+import question9Video from "../assets/domanda-9.mp4?url";
 import question13Audio from "../assets/domanda-13.mp3?url";
 import roundTwoJollyImage from "../assets/jolly-round-2.png";
 import question38Image from "../assets/domanda-38.jpeg";
@@ -38,6 +39,10 @@ const roundScores = computed(() => Object.fromEntries(
 const nextInRound = computed(() => qs[i.value + 1]?.round === q.value?.round);
 const nextLabel = computed(() =>
   nextInRound.value ? "Prossima domanda" : "Mostra risposte del round",
+);
+const hasQuestion9Video = computed(() =>
+  quiz.id === "pub-quiz-docx" && q.value?.round === 1 && q.value.media === "Video" &&
+  q.value.a === "Spot Omnitel - Megan Gale (2001)",
 );
 const audioSource = computed(() => {
   const question = q.value;
@@ -231,6 +236,16 @@ onBeforeUnmount(() => timerControls.value?.pause());
         class="question-clue"
         alt="Foto della pasta da riconoscere"
       />
+      <video
+        v-else-if="!reveal && hasQuestion9Video"
+        :key="i"
+        :src="question9Video"
+        class="question-video"
+        controls
+        playsinline
+        preload="metadata"
+        aria-label="Video da guardare"
+      ></video>
       <audio
         v-else-if="!reveal && audioSource"
         :key="i"

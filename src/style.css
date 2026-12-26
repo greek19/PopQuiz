@@ -1050,6 +1050,15 @@ main.game {
   border-radius: 0.75rem;
 }
 
+.stage .question-video {
+  display: block;
+  width: min(100%, 36rem);
+  max-height: 55vh;
+  margin: 1rem auto;
+  background: #000;
+  border-radius: 0.75rem;
+}
+
 .stage .question-audio {
   display: block;
   width: min(100%, 28rem);
