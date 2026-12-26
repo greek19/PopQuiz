@@ -1042,6 +1042,12 @@ main.game {
 .stage .controls button {
   margin: 0;
 }
+.stage .question-audio {
+  display: block;
+  width: min(100%, 28rem);
+  margin: 1rem auto;
+}
+
 .stage .media-note {
   color: #e2d7ff;
 }

@@ -6,6 +6,7 @@ import QuestionTimer from "./QuestionTimer.vue";
 import Ranking from "./Ranking.vue";
 import RoundReview from "./RoundReview.vue";
 import mascots from "../assets/quiz-mascots.webp";
+import question13Audio from "../assets/domanda-13.mp3?url";
 import { playableRoundQuestions, sections } from "../quiz";
 import { checkpointMatch, state, save } from "../storage";
 
@@ -33,6 +34,10 @@ const roundScores = computed(() => Object.fromEntries(
 const nextInRound = computed(() => qs[i.value + 1]?.round === q.value?.round);
 const nextLabel = computed(() =>
   nextInRound.value ? "Prossima domanda" : "Mostra risposte del round",
+);
+const hasQuestion13Audio = computed(() =>
+  quiz.id === "pub-quiz-docx" && q.value?.media === "Audio" &&
+  q.value.a === "Where’s the love/ Black Eyed Peas",
 );
 const reveal = computed(() => game.value.phase === "solution");
 const timerControls = ref();
@@ -200,6 +205,15 @@ onBeforeUnmount(() => timerControls.value?.pause());
         @lock="lock"
       />
       <img v-else-if="q.img" :src="q.img" alt="Indizio" />
+      <audio
+        v-else-if="!reveal && hasQuestion13Audio"
+        :key="i"
+        :src="question13Audio"
+        class="question-audio"
+        controls
+        preload="metadata"
+        aria-label="Audio da indovinare"
+      ></audio>
       <p v-else-if="q.media" class="media-note">{{ q.media }} da aggiungere</p>
       <div v-if="q.type !== 3" class="answers">
         <b
